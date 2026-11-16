@@ -1,0 +1,15 @@
+vintage,factor,overlap_n,correlation,mean_difference_daily_compound_minus_official,rmse,note
+historical,mkt_rf,1182,0.999967244038926,7.016651135015183e-07,0.0004319242621111,Daily compounding is diagnostic only; construction and RF timing can differ.
+historical,smb_ff3,1182,0.9921387990928155,-0.0008233723662322,0.0041252097311631,Daily compounding is diagnostic only; construction and RF timing can differ.
+historical,hml,1182,0.9916971990949244,-7.42027849863655e-05,0.0047619574941351,Daily compounding is diagnostic only; construction and RF timing can differ.
+historical,rf,1182,0.9996094453355004,-4.777974410568728e-06,7.000274284984403e-05,Daily compounding is diagnostic only; construction and RF timing can differ.
+historical,rmw,738,0.9944388480381686,0.000124626421117,0.0023358394612492,Daily compounding is diagnostic only; construction and RF timing can differ.
+historical,cma,738,0.9938650064096246,2.581778648162871e-05,0.0022909809008111,Daily compounding is diagnostic only; construction and RF timing can differ.
+historical,mom,1176,0.9285858793345942,-0.0004601208257373,0.0173910702439217,Daily compounding is diagnostic only; construction and RF timing can differ.
+current,mkt_rf,1203,0.9999902398730992,2.4403993332910583e-06,0.0002387584689377,Daily compounding is diagnostic only; construction and RF timing can differ.
+current,smb_ff3,1203,0.9926834510760524,-0.0007397651191457,0.0039219416386945,Daily compounding is diagnostic only; construction and RF timing can differ.
+current,hml,1203,0.9924513523053918,-8.887103237977688e-05,0.0045613873781959,Daily compounding is diagnostic only; construction and RF timing can differ.
+current,rf,1203,0.977284681078699,-7.900762872243029e-05,0.0005569484629982,Daily compounding is diagnostic only; construction and RF timing can differ.
+current,rmw,759,0.995846300811777,0.0001403046510611,0.0020873520810253,Daily compounding is diagnostic only; construction and RF timing can differ.
+current,cma,759,0.9974121159658916,0.000104101643966,0.0014972155834774,Daily compounding is diagnostic only; construction and RF timing can differ.
+current,mom,1197,0.927929289232553,-0.0003255789004473,0.0175059610745787,Daily compounding is diagnostic only; construction and RF timing can differ.

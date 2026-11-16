@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actsc974-volatility-managed-portfolios"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "matplotlib==3.11.2",
+  "numpy==2.5.3",
+  "pandas==3.0.6",
+  "pyarrow==26.0.1",
+  "PyYAML==6.0.3",
+  "statsmodels==0.15.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

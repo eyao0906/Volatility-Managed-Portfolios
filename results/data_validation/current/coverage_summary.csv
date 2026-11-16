@@ -1,0 +1,15 @@
+vintage,frequency,factor,first_date,last_date,observations,nonmissing,missing,missing_calendar_months_within_factor_history,paper_sample_nonmissing,current_sample_2016_2025_nonmissing,expected_frequency,missing_weekdays_not_exchange_calendar_adjusted
+current,monthly,mkt_rf,1926-07,2026-09,1203,1203,0,0.0,1074.0,120.0,monthly,
+current,monthly,smb_ff3,1926-07,2026-09,1203,1203,0,0.0,1074.0,120.0,monthly,
+current,monthly,hml,1926-07,2026-09,1203,1203,0,0.0,1074.0,120.0,monthly,
+current,monthly,rf,1926-07,2026-09,1203,1203,0,0.0,1074.0,120.0,monthly,
+current,monthly,rmw,1963-07,2026-09,1203,759,444,0.0,630.0,120.0,monthly,
+current,monthly,cma,1963-07,2026-09,1203,759,444,0.0,630.0,120.0,monthly,
+current,monthly,mom,1927-01,2026-09,1203,1197,6,0.0,1068.0,120.0,monthly,
+current,daily,mkt_rf,1926-07-01,2026-09-30,26338,26338,0,,,,daily business dates; holidays not distinguished,975.0
+current,daily,smb_ff3,1926-07-01,2026-09-30,26338,26338,0,,,,daily business dates; holidays not distinguished,975.0
+current,daily,hml,1926-07-01,2026-09-30,26338,26338,0,,,,daily business dates; holidays not distinguished,975.0
+current,daily,rf,1926-07-01,2026-09-30,26338,26338,0,,,,daily business dates; holidays not distinguished,975.0
+current,daily,rmw,1963-07-01,2026-09-30,26338,15918,10420,,,,daily business dates; holidays not distinguished,585.0
+current,daily,cma,1963-07-01,2026-09-30,26338,15918,10420,,,,daily business dates; holidays not distinguished,585.0
+current,daily,mom,1926-11-03,2026-09-30,26338,26237,101,,,,daily business dates; holidays not distinguished,971.0

@@ -1,0 +1,7 @@
+factor,published_n,constructed_n,difference_constructed_minus_published,note
+Mkt-RF,1065,1073,8,Counts are measured on valid lagged observations; no observations are removed to force agreement.
+SMB,1065,1073,8,Counts are measured on valid lagged observations; no observations are removed to force agreement.
+HML,1065,1073,8,Counts are measured on valid lagged observations; no observations are removed to force agreement.
+Mom,1060,1068,8,Counts are measured on valid lagged observations; no observations are removed to force agreement.
+RMW,621,629,8,Counts are measured on valid lagged observations; no observations are removed to force agreement.
+CMA,621,629,8,Counts are measured on valid lagged observations; no observations are removed to force agreement.

@@ -1,0 +1,1 @@
+"""Reproducible implementation of Moreira and Muir (2017)."""

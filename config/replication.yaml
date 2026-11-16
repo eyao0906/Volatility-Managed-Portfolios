@@ -1,0 +1,20 @@
+paper: Moreira and Muir (2017), Volatility-Managed Portfolios
+paper_sample:
+  monthly_start: 1926-01
+  monthly_end: 2015-12
+variance:
+  primary: paper_demeaned_sum
+  min_daily_observations: 2
+  fixed_22_day_rescaling: false
+normalization:
+  method: same_sample_standard_deviation
+  standard_deviation_ddof: 1
+  sample_start: 1926-01
+  sample_end: 2015-12
+published_table_i:
+  Mkt-RF: {alpha_annual_percent: 4.86, beta: 0.61, r_squared: 0.37, n: 1065}
+  SMB: {alpha_annual_percent: -0.58, beta: 0.62, r_squared: 0.38, n: 1065}
+  HML: {alpha_annual_percent: 1.97, beta: 0.57, r_squared: 0.32, n: 1065}
+  Mom: {alpha_annual_percent: 12.51, beta: 0.47, r_squared: 0.22, n: 1060}
+  RMW: {alpha_annual_percent: 2.44, beta: 0.62, r_squared: 0.38, n: 621}
+  CMA: {alpha_annual_percent: 0.38, beta: 0.68, r_squared: 0.46, n: 621}

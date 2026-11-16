@@ -1,0 +1,29 @@
+vintage,frequency,factor,missing_values,pre_inception_rows,missing_months_within_factor_history,missing_month_examples,missing_weekdays_not_exchange_calendar_adjusted,note
+historical,monthly,mkt_rf,0,0.0,0.0,,,
+historical,monthly,smb_ff3,0,0.0,0.0,,,
+historical,monthly,hml,0,0.0,0.0,,,
+historical,monthly,rf,0,0.0,0.0,,,
+historical,monthly,rmw,444,444.0,0.0,,,
+historical,monthly,cma,444,444.0,0.0,,,
+historical,monthly,mom,6,6.0,0.0,,,
+historical,daily,mkt_rf,0,,,,956.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+historical,daily,smb_ff3,0,,,,956.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+historical,daily,hml,0,,,,956.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+historical,daily,rf,0,,,,956.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+historical,daily,rmw,10420,,,,566.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+historical,daily,cma,10420,,,,566.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+historical,daily,mom,101,,,,952.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+current,monthly,mkt_rf,0,0.0,0.0,,,
+current,monthly,smb_ff3,0,0.0,0.0,,,
+current,monthly,hml,0,0.0,0.0,,,
+current,monthly,rf,0,0.0,0.0,,,
+current,monthly,rmw,444,444.0,0.0,,,
+current,monthly,cma,444,444.0,0.0,,,
+current,monthly,mom,6,6.0,0.0,,,
+current,daily,mkt_rf,0,,,,975.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+current,daily,smb_ff3,0,,,,975.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+current,daily,hml,0,,,,975.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+current,daily,rf,0,,,,975.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+current,daily,rmw,10420,,,,585.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+current,daily,cma,10420,,,,585.0,Business-day gaps are warnings only; exchange holidays are not inferred.
+current,daily,mom,101,,,,971.0,Business-day gaps are warnings only; exchange holidays are not inferred.
