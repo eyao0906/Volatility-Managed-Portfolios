@@ -2,15 +2,10 @@
   "endpoint_hypothesis": "April 2015 inferred from Table I published sample counts; no explicit April endpoint found in provided paper text.",
   "published_counts_match": true,
   "input_vintage": "FIZ 2024-12",
-  "historical_raw_source_hashes": {
-    "data/raw/historical_fiz_202412/F-F_Research_Data_Factors_CSV.zip": "fc9e41cc3b66c62fa8f565a01fb4c8c0d7962c777303c46b8ab7102190b98ea2",
-    "data/raw/historical_fiz_202412/F-F_Research_Data_Factors_daily_CSV.zip": "2ea687afb4b1b8f75c67bcb8b414a6bc5510e42d36b8671335b0fced2ae3b985",
-    "data/raw/historical_fiz_202412/F-F_Research_Data_5_Factors_2x3_CSV.zip": "ab442f3468d3079bf2d793f8c4a4d175aeda1a1cb289f5549f2a23c6bfd88eb4",
-    "data/raw/historical_fiz_202412/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip": "381bd7a8227d8bba19a6f8e3f648441889e5cae9cf004ec56957bdd5ac20ae2d",
-    "data/raw/historical_fiz_202412/F-F_Momentum_Factor_CSV.zip": "ddf2d51164f44ab1950837ab8469885e03e186a1f86c96f5297623b8b3c5c604",
-    "data/raw/historical_fiz_202412/F-F_Momentum_Factor_daily_CSV.zip": "9b91c4ff709f6f0c9deb07caff523a7e93298870905c3abe0f64a63f51e41adb"
-  },
-  "monthly_processed_sha256": "6977990145e0d74492186963327ab4338b30b2dc0ea01200a564b26201a8d7d4",
-  "daily_processed_sha256": "184cc40431567c6378230f52d60d1af3c7ed477cd49163258285596b9cea1a6f",
+  "source_configuration": "config/sources.yaml",
+  "processed_inputs": [
+    "data/processed/historical/factors_daily.parquet",
+    "data/processed/historical/factors_monthly.parquet"
+  ],
   "estimator": "demeaned daily squared-return sum; actual observed month, then one-month lag"
 }

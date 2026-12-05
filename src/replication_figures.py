@@ -27,7 +27,7 @@ def build_replication_figures(output_dir=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     monthly = pd.read_parquet(ROOT / "data" / "processed" / "historical" / "factors_monthly.parquet")
     monthly.index = pd.PeriodIndex(monthly.index, freq="M")
-    rv = pd.read_csv(ROOT / "results" / "original_algorithm" / "realized_variance_monthly.csv", parse_dates=["date"])
+    rv = pd.read_csv(ROOT / "results" / "replication_final" / "realized_variance_monthly.csv", parse_dates=["date"])
     rv = rv[(rv.data_vintage == "historical") & (rv.specification == "paper_demeaned_sum")]
     rv_wide = rv.pivot(index="date", columns="factor", values="realized_variance")
     rv_wide.index = pd.DatetimeIndex(rv_wide.index).to_period("M")

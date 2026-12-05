@@ -1,6 +1,5 @@
 """2016-2025 retrospective and frozen-training pseudo-out-of-sample evaluation."""
 
-import hashlib
 import json
 from pathlib import Path
 
@@ -37,14 +36,6 @@ def apply_frozen_scales(monthly_returns, realized_variance, scales, start, end):
                 "original_return": original, "prior_month_realized_variance": variance,
                 "weight": weight, "managed_return": managed_return, "valid": bool(is_valid)})
     return pd.DataFrame(records)
-
-
-def _hash(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _current_inputs():
@@ -248,11 +239,9 @@ def run_out_of_sample(output_dir=None):
                 "sample_n": factor_reg.loc[model, "n"], "sample_annualized_sharpe": factor_performance.loc[model, "annualized_sharpe"]})
     pd.DataFrame(comparisons).to_csv(output_dir / "original_vs_new_sample.csv", index=False)
 
-    manifest = json.loads((ROOT / "data" / "manifest.json").read_text(encoding="utf-8"))
-    source_hashes = {item["relative_path"]: item["sha256"] for item in manifest["files"] if item["vintage"] == "current"}
     metadata = {"sample_start": start, "sample_end": end, "data_vintage": "current CIZ-based French datasets; revised history, not point-in-time",
-        "current_source_hashes": source_hashes, "monthly_source_hash": _hash(ROOT / "data" / "processed" / "current" / "factors_monthly.parquet"),
-        "daily_source_hash": _hash(ROOT / "data" / "processed" / "current" / "factors_daily.parquet"),
+        "source_configuration": "config/sources.yaml",
+        "processed_inputs": ["data/processed/current/factors_daily.parquet", "data/processed/current/factors_monthly.parquet"],
         "frozen_training_scale_vintage": "historical FIZ 2024-12, estimated through inferred 2015-04 endpoint",
         "retrospective_scale_uses_test_sample": True, "hac_maxlags": config["inference"]["hac_maxlags"],
         "bootstrap": "paired circular blocks; prespecified length and seed in config/out_of_sample.yaml"}
@@ -278,4 +267,4 @@ def _write_findings(performance, regressions, inference, risk):
     conclusion = ("Across the available factors, HAC spanning alphas are all insignificant at 5% and every paired block-bootstrap 95% interval includes zero. The 2016-2025 evidence does not establish a general managed-strategy advantage."
                   if all_alpha_nonsignificant and intervals_include_zero else "At least one result is statistically distinguishable under the configured tests; see the full table and interpret the pre-specified comparisons with caution.")
     text = "# Independent Sample Findings: 2016-2025\n\n## Design\n\nB1 is a descriptive historical extension with test-period normalization. B2 freezes each factor's scale from the historical FIZ training period through inferred April 2015, then applies the unchanged prior-month RV strategy. Current French data are revised history (CIZ-based), so this is pseudo-out-of-sample rather than a point-in-time replay.\n\n## Performance\n\n```text\n" + performance_text + "\n```\n\n## Spanning inference (B2, HAC with three lags)\n\n```text\n" + alpha + "\n```\n\n## Paired Sharpe bootstrap (B2 minus unmanaged)\n\n```text\n" + inference_text + "\n```\n\n" + conclusion + "\n\n## Exposure risk\n\nThe table reports both the underlying factor outcome and the managed strategy return in months where the prior-month exposure exceeds the listed threshold.\n\n```text\n" + exposure_text + "\n```\n\nWeights are set from the preceding month's variance and applied to the displayed same-month factor return. They are factor-return scalars, not full gross exposures for an executable mutual fund. See the accompanying CSVs for B1, regime results, source hashes, and full monthly series.\n"
-    (ROOT / "docs" / "out_of_sample_findings.md").write_text(text, encoding="utf-8")
+    (ROOT / "results" / "out_of_sample" / "out_of_sample_findings.md").write_text(text, encoding="utf-8")

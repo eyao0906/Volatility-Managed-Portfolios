@@ -1,0 +1,5 @@
+factor,method,training_start,training_end,training_n,target_unmanaged_sd,normalization_constant,training_data_vintage
+mkt_rf,common_training_RV,1981-02,2015-04,411,0.04447118805706335,0.0010660142726318224,current_CIZ_revised_history
+mkt_rf,common_training_GARCH11,1981-02,2015-04,411,0.04447118805706335,0.001550208122555201,current_CIZ_revised_history
+mom,common_training_RV,1981-02,2015-04,351,0.044118307393795686,0.0003302738538441704,current_CIZ_revised_history
+mom,common_training_GARCH11,1981-02,2015-04,351,0.044118307393795686,0.0006094691818604902,current_CIZ_revised_history

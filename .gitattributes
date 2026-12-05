@@ -1,0 +1,2 @@
+data/raw/**/*.zip binary
+data/raw/**/*.csv -text

@@ -4,6 +4,7 @@ garch:
   refit_frequency: monthly
   forecast_horizon_sessions: 21
   earliest_decision_month: 1981-01
+  common_calibration_start_outcome: 1981-02
   training_outcome_end: 2015-04
   test_start: 2016-01
   test_end: 2025-12

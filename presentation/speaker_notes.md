@@ -26,7 +26,7 @@ Likely question: Why use actual daily counts instead of a fixed 22-day window?
 
 ## 5. Data and vintages (1:20)
 
-Takeaway: source definitions and vintages are not interchangeable. Display the factor-source table. FF3 supplies Mkt-RF/SMB/HML, FF5 supplies RMW/CMA, and the standalone file supplies Momentum. FIZ ends December 2024; CIZ-based data begin in 2025 and revise prior history. Point to the manifest hashes. Allow 1:20.
+Takeaway: source definitions and vintages are not interchangeable. Display the factor-source table. FF3 supplies Mkt-RF/SMB/HML, FF5 supplies RMW/CMA, and the standalone file supplies Momentum. FIZ ends December 2024; CIZ-based data begin in 2025 and revise prior history. Point to the committed data folders and the source mapping in `config/sources.yaml`. Allow 1:20.
 
 Likely question: Why not take SMB from the five-factor file?
 

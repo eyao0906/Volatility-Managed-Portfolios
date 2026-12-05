@@ -1,8 +1,0 @@
-vintage,factor,overlap_n,correlation,mean_difference_daily_compound_minus_official,rmse,note
-current,mkt_rf,1203,0.9999902398730991,2.4403993332910583e-06,0.00023875846893770997,Daily compounding is diagnostic only; construction and RF timing can differ.
-current,smb_ff3,1203,0.9926834510760523,-0.0007397651191457803,0.00392194163869453,Daily compounding is diagnostic only; construction and RF timing can differ.
-current,hml,1203,0.9924513523053918,-8.887103237977688e-05,0.004561387378195991,Daily compounding is diagnostic only; construction and RF timing can differ.
-current,rf,1203,0.977284681078699,-7.900762872243029e-05,0.0005569484629982515,Daily compounding is diagnostic only; construction and RF timing can differ.
-current,rmw,759,0.995846300811777,0.00014030465106114575,0.0020873520810253603,Daily compounding is diagnostic only; construction and RF timing can differ.
-current,cma,759,0.9974121159658915,0.00010410164396606203,0.0014972155834774043,Daily compounding is diagnostic only; construction and RF timing can differ.
-current,mom,1197,0.927929289232553,-0.0003255789004473616,0.017505961074578778,Daily compounding is diagnostic only; construction and RF timing can differ.
