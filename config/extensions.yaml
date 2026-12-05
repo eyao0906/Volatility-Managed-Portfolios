@@ -1,0 +1,25 @@
+garch:
+  factors: [mkt_rf, mom]
+  rolling_window_daily_observations: 1260
+  refit_frequency: monthly
+  forecast_horizon_sessions: 21
+  earliest_decision_month: 1981-01
+  training_outcome_end: 2015-04
+  test_start: 2016-01
+  test_end: 2025-12
+  mean_model: constant
+  volatility_model: GARCH(1,1)
+  innovations: Gaussian
+  scale_factor_during_fit: 100
+  fit_tolerance: 1.0e-7
+  residual_ljung_box_lag: 10
+  residual_arch_lm_lag: 5
+ar1_log_variance:
+  lookback_months: 120
+  bias_correction: exp_half_residual_variance
+leverage_caps: [1.0, 1.5]
+transaction_costs:
+  one_way_cost_bps_per_unit_absolute_weight_change: [1, 5, 10, 25]
+  market_financing_spread_annual_bps: 200
+  financing_applies_to: mkt_rf_only
+  note: Factor-return strategies are not directly executable gross-exposure portfolios.

@@ -1,0 +1,15 @@
+factor,data_vintage,normalization_constant,normalization_n,normalization_start,normalization_end,sample_specification
+mkt_rf,historical,0.0009282707853811622,1065,1926-08,2015-04,inferred_April_2015
+smb_ff3,historical,0.0002157202896680559,1065,1926-08,2015-04,inferred_April_2015
+hml,historical,0.0002594118252290135,1065,1926-08,2015-04,inferred_April_2015
+rf,historical,1.9737819330599998e-39,533,1926-08,2008-10,inferred_April_2015
+rmw,historical,0.00012373179494683102,621,1963-08,2015-04,inferred_April_2015
+cma,historical,0.0001301512292492006,621,1963-08,2015-04,inferred_April_2015
+mom,historical,0.00037626069985193493,1060,1927-01,2015-04,inferred_April_2015
+mkt_rf,historical,0.0009293661873971134,1073,1926-08,2015-12,legacy_December_2015
+smb_ff3,historical,0.00021604663119275189,1073,1926-08,2015-12,legacy_December_2015
+hml,historical,0.00025926058433513126,1073,1926-08,2015-12,legacy_December_2015
+rf,historical,1.9737819330599998e-39,533,1926-08,2008-10,legacy_December_2015
+rmw,historical,0.00012395818760532547,629,1963-08,2015-12,legacy_December_2015
+cma,historical,0.00012962725458866436,629,1963-08,2015-12,legacy_December_2015
+mom,historical,0.00037651604407279253,1068,1927-01,2015-12,legacy_December_2015

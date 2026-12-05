@@ -4,10 +4,13 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PAPER_START, PAPER_END = pd.Period("1926-01", "M"), pd.Period("2015-12", "M")
+_REPLICATION_CONFIG = yaml.safe_load((ROOT / "config" / "replication.yaml").read_text(encoding="utf-8"))
+PAPER_START = pd.Period(_REPLICATION_CONFIG["paper_sample"]["monthly_start"], freq="M")
+PAPER_END = pd.Period(_REPLICATION_CONFIG["paper_sample"]["monthly_end"], freq="M")
 NEW_START, NEW_END = pd.Period("2016-01", "M"), pd.Period("2025-12", "M")
 
 

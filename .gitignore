@@ -5,3 +5,5 @@ data/raw/**/*.zip
 data/raw/**/*.csv
 data/processed/**/*.parquet
 data/processed/**/*.metadata.json
+report/final_report_draft.html
+report/final_report_draft_files/

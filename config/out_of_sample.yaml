@@ -1,0 +1,14 @@
+sample:
+  start: 2016-01
+  end: 2025-12
+training:
+  start: 1926-01
+  end: 2015-04
+normalization:
+  retrospective_method: equal_sample_standard_deviation_within_2016_2025
+  pseudo_out_of_sample_method: frozen_historical_fiz_training_constant
+inference:
+  hac_maxlags: 3
+  block_bootstrap_replicates: 1000
+  block_length_months: 6
+  random_seed: 9742017
