@@ -1,0 +1,3 @@
+factor,sharpe_difference_managed_minus_unmanaged,bootstrap_ci_2_5_percent,bootstrap_ci_97_5_percent,bootstrap_probability_difference_le_zero,bootstrap_replicates,block_length_months,n,method
+mkt_rf,0.2538640369974773,-0.16587622738887528,0.5850308328114413,0.107,1000,6,120,paired circular moving-block bootstrap
+mom,0.008586640626922548,-0.17245041409722564,0.1557183128762406,0.467,1000,6,113,paired circular moving-block bootstrap

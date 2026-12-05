@@ -1,0 +1,1 @@
+Presentation figures are copied from the reproducible figure outputs by `scripts/run_full_research.py`. They should not be edited independently; regenerate from the result tables and scripts.

@@ -1,0 +1,5 @@
+# Figure Notes
+
+- Figure 1 is an approximate reconstruction of the paper's time-series quintile sort: each monthly market excess return is assigned using the preceding month's paper realized variance; average returns are annualized by 12 and standard deviations by sqrt(12). The volatility profile is visually close, but the average-return profile differs in the middle buckets under the 2024 FIZ vintage. No NBER recession panel is shown because an authoritative recession-date series was not included in the preserved source set.
+- Figure 2 plots annualized volatility as 100 * sqrt(12 * monthly realized variance) and uses the historical FIZ 2024-12 daily factor files. No recession shading is added without a sourced chronology.
+- Figure 3 compounds monthly market total-return proxy (Mkt-RF + RF) and volatility-managed excess return plus RF, beginning with $1. It is an approximate reconstruction: the historical source is a later FIZ vintage, normalization uses the inferred April endpoint for the main table but the legacy December endpoint here, and excess factor returns are not a directly traded NAV series.

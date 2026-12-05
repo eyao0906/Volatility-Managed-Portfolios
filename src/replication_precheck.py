@@ -17,13 +17,16 @@ def compare_table_i(managed_path=None, output_dir=None):
     managed_path = Path(managed_path or ROOT / "results" / "original_algorithm" / "managed_factor_returns.csv")
     output_dir = Path(output_dir or ROOT / "results" / "replication_precheck")
     output_dir.mkdir(parents=True, exist_ok=True)
-    targets = yaml.safe_load((ROOT / "config" / "replication.yaml").read_text(encoding="utf-8"))["published_table_i"]
+    replication = yaml.safe_load((ROOT / "config" / "replication.yaml").read_text(encoding="utf-8"))
+    targets = replication["published_table_i"]
+    sample_start = pd.Period(replication["paper_sample"]["monthly_start"], freq="M")
+    sample_end = pd.Period(replication["paper_sample"]["monthly_end"], freq="M")
     managed = pd.read_csv(managed_path, parse_dates=["date"])
     historical = managed[(managed.data_vintage == "historical") & managed.valid].copy()
     rows = []
     for factor, label in FACTORS.items():
         series = historical[historical.factor == factor].copy()
-        series = series[series.date.dt.to_period("M").between("1926-01", "2015-12")]
+        series = series[series.date.dt.to_period("M").between(sample_start, sample_end)]
         series = series.dropna(subset=["original_monthly_return", "volatility_managed_return"])
         target = targets.get(label, {})
         count_difference = len(series) - target.get("n", len(series))
@@ -88,6 +91,8 @@ def compare_author_series(managed_path=None, author_path=None, output_dir=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     computed = pd.read_csv(managed_path, parse_dates=["date"])
     computed = computed[computed.data_vintage == "historical"].copy()
+    if "sample_specification" in computed.columns:
+        computed = computed[computed.sample_specification == "inferred_April_2015"].copy()
     computed["month"] = computed.date.dt.to_period("M")
     rows = []
     if author_path.exists():
@@ -95,12 +100,22 @@ def compare_author_series(managed_path=None, author_path=None, output_dir=None):
         for factor, author in author_series.items():
             ours = computed[computed.factor == factor].set_index("month")
             matched = ours.join(author, how="inner").dropna(subset=["volatility_managed_return", "author_managed"])
+            original_aligned = matched.dropna(subset=["original_monthly_return", "author_original"])
+            weight_aligned = original_aligned[original_aligned.author_original.abs() > 1e-6].copy()
+            weight_aligned["author_implied_weight"] = weight_aligned.author_managed / weight_aligned.author_original
             rows.append({"factor": factor, "overlap_n": len(matched),
                 "correlation_managed": matched.volatility_managed_return.corr(matched.author_managed) if len(matched) > 1 else np.nan,
                 "mean_difference_computed_minus_author": (matched.volatility_managed_return - matched.author_managed).mean() if len(matched) else np.nan,
                 "rmse": np.sqrt(((matched.volatility_managed_return - matched.author_managed) ** 2).mean()) if len(matched) else np.nan,
-                "author_original_correlation": ours.original_monthly_return.corr(matched.author_original) if len(matched) > 1 else np.nan,
-                "compatibility_note": "Author returns are reported in percent and converted to decimal; different source vintage/normalization may remain."})
+                "original_overlap_n": len(original_aligned),
+                "original_return_correlation": original_aligned.original_monthly_return.corr(original_aligned.author_original) if len(original_aligned) > 1 else np.nan,
+                "original_return_mean_difference": (original_aligned.original_monthly_return - original_aligned.author_original).mean() if len(original_aligned) else np.nan,
+                "original_return_rmse": np.sqrt(((original_aligned.original_monthly_return - original_aligned.author_original) ** 2).mean()) if len(original_aligned) else np.nan,
+                "implied_weight_overlap_n": len(weight_aligned),
+                "implied_weight_correlation": weight_aligned.normalized_managed_weight.corr(weight_aligned.author_implied_weight) if len(weight_aligned) > 1 else np.nan,
+                "implied_weight_mean_difference": (weight_aligned.normalized_managed_weight - weight_aligned.author_implied_weight).mean() if len(weight_aligned) else np.nan,
+                "implied_weight_rmse": np.sqrt(((weight_aligned.normalized_managed_weight - weight_aligned.author_implied_weight) ** 2).mean()) if len(weight_aligned) else np.nan,
+                "compatibility_note": "Original and managed returns are compared separately; implied author weight is managed/original only where |original return| > 1e-6, so near-zero returns are excluded. Percent units are converted to decimals. Vintage/normalization differences may remain."})
         manifest_path = ROOT / "data" / "manifest.json"
         if manifest_path.exists() and author_series:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -110,7 +125,7 @@ def compare_author_series(managed_path=None, author_path=None, output_dir=None):
                     item.update({"first_observation": str(dates.min()), "last_observation": str(dates.max()),
                                  "parsing_status": "PASS", "validation_status": "WARN_author data vintage and normalization may differ"})
             manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    pd.DataFrame(rows, columns=["factor", "overlap_n", "correlation_managed", "mean_difference_computed_minus_author", "rmse", "author_original_correlation", "compatibility_note"]).to_csv(output_dir / "author_series_comparison.csv", index=False)
+    pd.DataFrame(rows).to_csv(output_dir / "author_series_comparison.csv", index=False)
     return rows
 
 
