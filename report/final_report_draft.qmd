@@ -4,7 +4,7 @@ subtitle: "ACTSC 974 Empirical Research Project"
 author: "ACTSC 974 Research Project"
 date: "2026-12-04"
 format:
-  html:
+  pdf:
     toc: true
     toc-depth: 3
     number-sections: true
