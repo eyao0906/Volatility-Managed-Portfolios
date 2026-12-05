@@ -12,7 +12,7 @@ py -m scripts.run_full_research --allow-downloads
 py -m pytest
 ```
 
-`py -m scripts.run_full_research` rebuilds all phases offline from saved raw inputs. `py -m scripts.run_phase1 --offline` rebuilds only Phase 1. `make full-research`, `make phase1`, and `make test` use the Windows Python launcher where GNU Make is installed. Existing raw files are reused; acquisition can be run with `--force` to fetch new data explicitly.
+`py -m scripts.run_full_research` rebuilds all phases offline from saved raw inputs without replacing the archived Phase 1 outputs. The legacy `py -m scripts.run_phase1 --offline` refuses to overwrite existing Phase 1 results; only pass `--overwrite-existing` when that replacement is intentional. `make full-research`, `make phase1`, and `make test` use the Windows Python launcher where GNU Make is installed. Existing raw files are reused; acquisition can be run with `--force` to fetch new data explicitly.
 
 ## Data and methods
 

@@ -21,7 +21,13 @@ from src.volatility_managed import construct_volatility_managed_returns
 LOG = logging.getLogger(__name__)
 
 
-def run(offline=False, force=False):
+def run(offline=False, force=False, overwrite_outputs=False):
+    protected_outputs = [ROOT / "results" / "original_algorithm" / filename for filename in
+                         ("realized_variance_monthly.csv", "portfolio_weights.csv", "managed_factor_returns.csv",
+                          "normalization_constants.csv")]
+    existing_outputs = [path for path in protected_outputs if path.exists()]
+    if existing_outputs and not overwrite_outputs:
+        raise FileExistsError("Phase 1 outputs already exist and are preserved. Pass --overwrite-existing only to replace them intentionally.")
     failures = acquire(offline=offline, force=force)
     all_variance, all_managed, all_constants = [], [], []
     report = {"python": __import__("sys").version,
@@ -115,6 +121,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--offline", action="store_true", help="Reuse saved raw inputs; do not make network requests")
     parser.add_argument("--force-download", action="store_true", help="Replace saved raw files with newly fetched bytes")
+    parser.add_argument("--overwrite-existing", action="store_true", help="Explicitly overwrite existing Phase 1 result files")
     arguments = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    run(offline=arguments.offline, force=arguments.force_download)
+    run(offline=arguments.offline, force=arguments.force_download, overwrite_outputs=arguments.overwrite_existing)

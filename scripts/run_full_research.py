@@ -1,4 +1,4 @@
-"""Rebuild all research stages from preserved inputs and offline mode."""
+"""Rebuild all research stages without invoking the legacy Phase 1 result writer."""
 
 import argparse
 import shutil
