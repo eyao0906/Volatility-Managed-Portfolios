@@ -7,7 +7,7 @@ Reproducible empirical study of Moreira and Muir (2017), *Volatility-Managed Por
 Use Python 3.12 or newer. Install the pinned environment and run the complete workflow offline from the committed datasets:
 
 ```powershell
-py -m pip install -r requirements.lock
+py -m pip install -e ".[test]"
 py -m scripts.run_full_research
 py -m pytest
 ```

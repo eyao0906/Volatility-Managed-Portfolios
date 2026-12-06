@@ -356,7 +356,7 @@ GARCH fitting uses 1,260 trailing daily observations, monthly refits, a constant
 
 ## Independent audit protocol
 
-The audit does not validate formulas solely by rerunning the production function. It independently recomputes a selected July 1926 RV by a centered NumPy sum; computes the Market normalization from the matched raw monthly return and lagged RV arrays; reconstructs the April 2015 managed return directly; estimates Panel A/B coefficients with `numpy.linalg.lstsq`; constructs HC1 sandwich standard errors explicitly; recomputes the OOS Market Sharpe and maximum drawdown from the monthly series; directly scores one QLIKE series; and recursively reconstructs one saved GARCH 21-day variance forecast from its fitted state. The clean-clone check verifies that all configured source files exist and that the full workflow uses only these committed files.
+The audit does not validate formulas solely by rerunning the production function. It independently recomputes a selected July 1926 RV by a centered NumPy sum; computes the Market normalization from the matched raw monthly return and lagged RV arrays; reconstructs the April 2015 managed return directly; estimates Panel A/B coefficients with `numpy.linalg.lstsq`; constructs HC1 sandwich standard errors explicitly; recomputes the OOS Market Sharpe and maximum drawdown from the monthly series; directly scores one QLIKE series; and recursively reconstructs one saved GARCH 21-day variance forecast from its fitted state. Configured input presence is checked against committed raw filenames, and the workflow is designed to run offline. A full workflow execution from a fresh checkout was not completed; saved outputs and the bounded checks above support the reported results instead.
 
 These spot checks verify arithmetic and alignment. They do not independently reproduce every optimizer fit, every factor-specific posterior, or every author-vintage series. The evidence ledger makes these limits visible. In particular, a numerically exact independent calculation can verify that the code calculated a value correctly without proving that an inferred endpoint or later data vintage is the original paper's intended input.
 
@@ -364,12 +364,12 @@ These spot checks verify arithmetic and alignment. They do not independently rep
 
 The final workflow recalculates realized variance directly from the processed historical daily factors; it does not read the former Phase 1 RV CSV. Legacy Phase 1 result directories are not production inputs. Raw ZIP/CSV inputs are tracked in Git, while generated Parquet files and caches remain ignored. The full workflow is offline by default and fails clearly if a required committed input is absent.
 
-The source configuration and hashes identify which data were used. Python/package versions are recorded in the run metadata. A deterministic block-bootstrap seed is fixed. GARCH optimizers may vary slightly across numerical library versions; the archived output includes those versions, convergence flags, and parameter estimates so that such differences can be diagnosed.
+The source configuration records input filenames, source URLs, vintages, and factor mappings; the committed raw files are the data inputs, with no checksum lock. Python/package versions are recorded in the run metadata. A deterministic block-bootstrap seed is fixed. GARCH optimizers may vary slightly across numerical library versions; the archived output includes those versions, convergence flags, and parameter estimates so that such differences can be diagnosed.
 
 ## Reproduction
 
 ```powershell
-py -m pip install -r requirements.lock
+py -m pip install -e ".[test]"
 py -m scripts.run_full_research
 py -m pytest
 ```
