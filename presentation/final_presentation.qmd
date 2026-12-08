@@ -1,0 +1,361 @@
+---
+title: "Volatility-Managed Portfolios"
+subtitle: "An empirical study of Moreira and Muir (2017)"
+author: "Ethan Yao"
+date: 2026-12-07
+execute:
+  enabled: false
+format:
+  beamer:
+    pdf-engine: lualatex
+    theme: Boadilla
+    colortheme: default
+    fontsize: 10pt
+    classoption:
+      - aspectratio=169
+    slide-level: 2
+    navigation: horizontal
+    keep-tex: false
+header-includes:
+  - \definecolor{navy}{HTML}{203B55}
+  - \definecolor{teal}{HTML}{26776D}
+  - \setbeamercolor{structure}{fg=navy}
+  - \setbeamercolor{alerted text}{fg=teal}
+  - \setbeamertemplate{navigation symbols}{}
+---
+
+## Research question
+
+**Can volatility timing improve the investment trade-off beyond the original historical sample?**
+
+Moreira and Muir (2017) scale factor excess returns by inverse prior-month realized variance. Their historical evidence motivates three questions.
+
+| Experiment | Question |
+|---|---|
+| Historical replication | Can the original factor-level results be recovered? |
+| Subsequent sample | Do the benefits persist in 2016–2025? |
+| Practical extensions | Do better variance forecasts and exposure limits help? |
+
+**Scope:** six U.S. equity factors for the first two experiments; Market and Momentum for the extensions. We focus on Table I and selected practical modifications, not the paper's full multifactor or structural analysis.
+
+## Why adjust exposure to volatility?
+
+For monthly factor return $f_{t+1}$, let $\mu_t=\mathbb E_t[f_{t+1}]$ and $V_t=\operatorname{Var}_t(f_{t+1})$.
+
+$$
+\max_{w_t}\left(w_t\mu_t-\frac{\gamma}{2}w_t^2V_t\right)
+\quad\Longrightarrow\quad w_t^*=\frac{\mu_t}{\gamma V_t}.
+$$
+
+- If risk rises without a proportionate increase in expected return, the optimal allocation falls.
+- Volatility is persistent; forecasting short-horizon expected returns is difficult.
+- Moreira and Muir approximate the allocation with a positive constant divided by realized variance.
+
+**Economic hypothesis:** changes in conditional risk are not fully compensated by changes in expected return.
+
+## Historical motivation: risk versus return
+
+![](../results/replication_final/figures/figure1_market_volatility_sorts.png){width=91%}
+
+Monthly Market outcomes are grouped by *preceding-month* realized variance. Subsequent risk rises across groups more systematically than average return.
+
+\footnotesize Approximate reconstruction using FIZ data through December 2015. The mean/variance ratio uses decimal returns; the first two panels are annualized. The original recession panel is outside our scope.
+
+## The original volatility-management rule
+
+For daily factor returns $r_{t,d}$ in month $t$:
+
+$$
+\bar r_t=\frac{1}{n_t}\sum_{d=1}^{n_t}r_{t,d},
+\qquad RV_t=\sum_{d=1}^{n_t}(r_{t,d}-\bar r_t)^2.
+$$
+
+At the end of month $t$, choose the exposure for month $t+1$:
+
+$$
+w_t=\frac{c_R}{RV_t},\qquad
+f_{t+1}^{VM}=w_t f_{t+1}.
+$$
+
+For historical equal-volatility normalization,
+
+$$
+c_R=\frac{s(f_{t+1})}{s(f_{t+1}/RV_t)}.
+$$
+
+**Key distinction:** $RV_t$ is known before the subsequent return; the historical full-sample scale is retrospective. We use actual monthly daily counts, not a division by $n_t-1$.
+
+## Experiment 1: data and spanning regressions
+
+| Factor | Source |
+|---|---|
+| Market, Size (SMB), Value (HML) | Fama–French three-factor files |
+| Profitability (RMW), Investment (CMA) | Five-factor files |
+| Momentum | Standalone momentum series |
+
+**Historical source:** December 2024 FIZ archive. The inferred April 2015 endpoint matches all six published Panel A sample counts; December 2015 adds eight months to each.
+
+$$
+f_{t+1}^{VM}=a+b f_{t+1}+e_{t+1}.
+$$
+
+Panel A controls for the unmanaged factor; Panel B also includes the remaining FF3 controls. Report annualized alpha $1200\hat a$ (monthly decimal units), HC1 standard errors and $R^2$.
+
+## Historical replication: Table I
+
+| Factor | Paper A | Our A | Paper B | Our B | $N$ |
+|---|---:|---:|---:|---:|---:|
+| Market | 4.86 | 4.95 | 5.45 | 5.64 | 1,065 |
+| SMB | -0.58 | -0.52 | -0.33 | -0.22 | 1,065 |
+| HML | 1.97 | 1.77 | 2.66 | 2.51 | 1,065 |
+| Momentum | 12.51 | 12.96 | 10.52 | 10.86 | 1,060 |
+| RMW | 2.44 | 2.68 | 3.18 | 3.48 | 621 |
+| CMA | 0.38 | 0.45 | -0.01 | 0.04 | 621 |
+
+\footnotesize Annualized alpha (%). Inferred April 2015 endpoint; HC1 used for our inference.
+
+\normalsize
+
+- Six of six Panel A alpha signs agree; largest difference is 0.45 percentage points.
+- Managed-return correlations with author-provided series range from 0.991 to 0.99998.
+
+**Conclusion:** close historical replication, not exact agreement with the original data vintage.
+
+## Experiment 2: subsequent-sample design
+
+**January 2016–December 2025:** same six factors; 120 monthly observations each.
+
+| Specification | Normalization |
+|---|---|
+| Unmanaged | Constant exposure of 1 |
+| B1: retrospective | Equal volatility over the test sample |
+| B2: frozen historical scale | FIZ calibration through April 2015 |
+
+B2 uses no test outcomes to calibrate the scale. Its daily and monthly test data use the current CIZ vintage: a **pseudo-out-of-sample** evaluation, not a point-in-time database replay.
+
+$$
+SR_{\rm ann}=\sqrt{12}\frac{\bar f}{s(f)}.
+$$
+
+B1 and B2 have identical frictionless standalone Sharpe ratios because their only difference is a positive constant. B2 is the main exposure and return comparison.
+
+## Does the original strategy still work?
+
+:::: {.columns}
+::: {.column width="58%"}
+![](../results/out_of_sample/figures/sharpe_by_factor.png){width=100%}
+:::
+::: {.column width="42%"}
+| Factor | Unmanaged | Managed |
+|---|---:|---:|
+| Market | 0.823 | 0.593 |
+| SMB | -0.216 | -0.345 |
+| HML | -0.037 | -0.275 |
+| Mom | 0.026 | 0.131 |
+| RMW | 0.467 | 0.449 |
+| CMA | -0.077 | -0.279 |
+
+\footnotesize Annualized standalone Sharpe, B2.
+:::
+::::
+
+**Five of six** managed factors have lower standalone Sharpe. Market also has slightly higher realized volatility (16.06% versus 15.74%), despite lower annualized excess return.
+
+## Statistical evidence: weaker, not decisive
+
+| Factor | B2 alpha (%/yr) | HAC $p$ | $\Delta SR$ | 95% bootstrap interval |
+|---|---:|---:|---:|---:|
+| Market | 1.695 | 0.731 | -0.230 | [-0.851, 0.515] |
+| SMB | -0.804 | 0.364 | -0.129 | [-0.487, 0.241] |
+| HML | -1.179 | 0.271 | -0.239 | [-0.687, 0.194] |
+| Mom | 0.543 | 0.576 | 0.105 | [-0.281, 0.507] |
+| RMW | 0.232 | 0.650 | -0.018 | [-0.386, 0.328] |
+| CMA | -0.940 | 0.282 | -0.203 | [-0.632, 0.229] |
+
+\footnotesize HAC with three calendar-month lags; 1,000 paired circular six-month block-bootstrap replications. $\Delta SR=SR_{VM}-SR_{unmanaged}$.
+
+\normalsize
+
+A lower standalone Sharpe is not the same as negative spanning alpha. Neither test establishes reliable improvement here; failure to reject zero is not proof of equivalence or deterioration.
+
+## Practical limitation: risk can rise after quiet months
+
+:::: {.columns}
+::: {.column width="62%"}
+![](../results/out_of_sample/figures/exposure_mkt_rf.png){width=100%}
+:::
+::: {.column width="38%"}
+Frozen Market allocation (B2):
+
+- Maximum: **4.26x**
+- Above 1.5x: 22.5% of months
+- Mean absolute weight change: 0.708
+- Worst managed month among weights above 1.5: -27.3%
+:::
+::::
+
+$$
+\frac{\partial w_t}{\partial RV_t}=-\frac{c_R}{RV_t^2}.
+$$
+
+Low estimated risk can create a large position before a shock. Margin, liquidity and financing may bind; factor scalars do not identify security-level gross leverage.
+
+## Experiment 3: forecast conditional variance
+
+Replace raw lagged RV with a daily Gaussian GARCH(1,1) forecast:
+
+$$
+r_d=\mu+\epsilon_d,\quad \epsilon_d=\sqrt{h_d}z_d,
+\qquad h_d=\omega+\alpha_G\epsilon_{d-1}^2+\beta_G h_{d-1}.
+$$
+
+$$
+\widehat V^G_{t+1\mid t}=\sum_{j=1}^{21}\widehat h_{D+j\mid D},
+\qquad w_t^G=\frac{c_G}{\widehat V^G_{t+1\mid t}}.
+$$
+
+- Fit on trailing 1,260 daily observations; refit at each month-end.
+- Compare with lagged RV and AR(1) log RV, using $21RV_{t+1}/n_{t+1}$ as a fixed-horizon target.
+- Require convergence and $\alpha_G+\beta_G<1$.
+
+Market: 120 matched months. Momentum: 113; seven boundary fits excluded. No fallback is assumed.
+
+## Does GARCH forecast risk better?
+
+| Forecast | Market QLIKE | Momentum QLIKE |
+|---|---:|---:|
+| Lagged RV | 0.670 | 0.316 |
+| AR(1) log RV | 0.498 | 0.288 |
+| GARCH(1,1) | **0.384** | **0.239** |
+
+$$
+L_{\rm QLIKE}(V,\widehat V)=V/\widehat V-\log(V/\widehat V)-1.
+$$
+
+GARCH minus lagged RV, paired 95% QLIKE intervals:
+
+- Market: $-0.286$, interval $[-0.476,-0.104]$.
+- Momentum: $-0.077$, interval $[-0.147,-0.020]$.
+
+MSE point estimates also improve, but all MSE-difference intervals include zero. Market's QLIKE comparison with AR(1) is inconclusive.
+
+**Forecast accuracy is not portfolio performance.**
+
+## Five portfolio strategies: controlled comparison
+
+| Model | Exposure $w_t$ | Modification |
+|---|---|---|
+| M0 | $1$ | Unmanaged |
+| M1 | $c_R/RV_t$ | Original RV rule |
+| M2 | $\min(1.5,c_R/RV_t)$ | Exposure cap |
+| M3 | $c_G/\widehat V^G_{t+1\mid t}$ | GARCH forecast |
+| M4 | $\min(1.5,c_G/\widehat V^G_{t+1\mid t})$ | Both |
+
+Common historical calibration: matched current-vintage outcomes, February 1981–April 2015; separate fixed constants targeting the same unmanaged standard deviation for each factor. No rescaling after caps.
+
+M0/M1 are the original comparison. M2–M4 test the modifications, using identical evaluation months within each factor.
+
+## Do the modifications improve investment performance?
+
+| Market | Ann. excess return | Ann. vol. | Sharpe | Max. weight |
+|---|---:|---:|---:|---:|
+| M0 | 12.95% | 15.74% | 0.823 | 1.00x |
+| M1 | 10.93% | 18.45% | 0.593 | 4.89x |
+| M2 | 8.55% | 11.11% | 0.770 | 1.50x |
+| M3 | 9.26% | 11.30% | 0.819 | 1.65x |
+| M4 | 9.39% | 11.09% | **0.847** | 1.50x |
+
+\footnotesize Common-calibrated, 120 months; M1 differs from B2 only in its constant.
+
+\normalsize
+
+- M3 minus M1 Sharpe: $0.226$; 95% CI $[-0.178,0.539]$.
+- M4 minus M0 Sharpe: $0.024$; 95% CI $[-0.350,0.464]$.
+- Momentum: M1 0.122 vs. M3 0.131 on 113 matched months; cap has little effect.
+
+**Exposure improves materially, but superior economic performance is not established.**
+
+## Implementation costs and further developments
+
+$$
+f^{net}_{t+1}=w_tf_{t+1}-\kappa|w_t-w_{t-1}|
+-\frac{s}{12}\max(w_t-1,0).
+$$
+
+| Market strategy | Gross Sharpe | Net Sharpe |
+|---|---:|---:|
+| M2: capped RV | 0.770 | 0.699 |
+| M4: capped GARCH | 0.847 | 0.797 |
+
+\footnotesize Scenario: 10 bp per unit absolute weight change; 200 bp annual financing spread on Market exposure above one. Unmanaged gross Sharpe is 0.823; no symmetric net benchmark is calculated.
+
+\normalsize
+
+Possible further developments:
+
+- Prespecified fallback after failed volatility fits; asymmetric or heavy-tailed forecasts.
+- Variance floor or inverse-volatility scaling to moderate low-risk exposure.
+- Point-in-time data, actual rebalancing and security-level costs.
+
+These are future developments, not additional tested strategies.
+
+## Conclusion
+
+**Replicate.** The six-factor historical alphas closely match the original paper.
+
+**Test.** The same rule produces weaker, heterogeneous evidence in 2016–2025; no Sharpe difference or spanning alpha is significant.
+
+**Identify limitations.** Inverse variance can create extreme exposure, and historical performance need not persist. Factor-return and cost assumptions constrain the institutional interpretation.
+
+**Examine modifications.** GARCH improves selected forecast losses and caps moderate risk, but neither guarantees superior investment performance.
+
+Volatility management is a transparent dynamic allocation framework whose economic value depends on the conditional risk-return relationship and the constraints under which it is applied.
+
+## Appendix: historical regression and endpoint
+
+| Factor | Paper A $\beta$ | Our $\beta$ | Our $R^2$ | Our HC1 $p$ |
+|---|---:|---:|---:|---:|
+| Market | 0.61 | 0.601 | 0.361 | 0.0016 |
+| SMB | 0.62 | 0.602 | 0.363 | 0.5730 |
+| HML | 0.57 | 0.545 | 0.297 | 0.0904 |
+| Momentum | 0.47 | 0.451 | 0.203 | $<0.0001$ |
+| RMW | 0.62 | 0.583 | 0.340 | 0.0026 |
+| CMA | 0.68 | 0.684 | 0.468 | 0.5007 |
+
+The April endpoint is inferred from natural observation counts; the December alternative adds eight months and produces similar alphas. Actual-count RV and HC1 are explicit replication conventions.
+
+## Appendix: Momentum extension (matched months)
+
+| Model | Volatility | Sharpe | Max. weight | HAC $p$ |
+|---|---:|---:|---:|---:|
+| M0 | 13.39% | -0.020 | 1.00x | — |
+| M1 | 4.38% | 0.122 | 1.49x | 0.506 |
+| M2 | 4.38% | 0.122 | 1.49x | 0.506 |
+| M3 | 6.06% | 0.131 | 1.52x | 0.445 |
+| M4 | 6.06% | 0.131 | 1.50x | 0.446 |
+
+113 matched months; excluded outcomes: July–December 2022 and March 2023. No continuous GARCH drawdown or cost calculation across gaps. The M0 full-sample Sharpe in Experiment 2 is 0.026.
+
+## Appendix: GARCH diagnostics and statistical inference
+
+- Gaussian standardized residual normality rejected in 120/120 Market and 117/120 Momentum fits (descriptive overlapping-window tests).
+- Forecast target is a 21-session equivalent of demeaned monthly RV, not exact calendar-month variance.
+- Market M4 minus M2 Sharpe: $0.077$, paired 95% CI $[-0.156,0.311]$.
+- Momentum M3 minus M1 Sharpe: $0.009$, paired 95% CI $[-0.167,0.179]$.
+- No future outcome is used in rolling estimation or common calibration; current-vintage history is nonetheless revised.
+
+## Appendix: references and computational support
+
+\small
+
+Moreira, A. and Muir, T. (2017). Volatility-managed portfolios. *Journal of Finance*, 72(4), 1611–1644.
+
+Cederburg, S., O'Doherty, M. S., Wang, F. and Yan, X. (2020). On the performance of volatility-managed portfolios. *Journal of Financial Economics*, 138(1), 95–117.
+
+Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. *Journal of Econometrics*, 31(3), 307–327.
+
+Newey, W. K. and West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. *Econometrica*, 55(3), 703–708.
+
+Kenneth R. French Data Library, U.S. research factor returns.
+
+Supporting code and saved outputs: src/, config/, data/raw/, results/replication_final/, results/out_of_sample/, results/extensions/.

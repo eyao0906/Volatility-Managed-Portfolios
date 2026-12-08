@@ -2,16 +2,11 @@
   "sample_start": "2016-01",
   "sample_end": "2025-12",
   "data_vintage": "current CIZ-based French datasets; revised history, not point-in-time",
-  "current_source_hashes": {
-    "data/raw/current/F-F_Research_Data_Factors_CSV.zip": "b03d39e4bb253dda0f14893db3b78e64b40b8d6549a0fc0fd4111dae84c98618",
-    "data/raw/current/F-F_Research_Data_Factors_daily_CSV.zip": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
-    "data/raw/current/F-F_Research_Data_5_Factors_2x3_CSV.zip": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26",
-    "data/raw/current/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip": "e58577223032aa45071a46686f7068900c371b516c9eb04e28e974c34264f84f",
-    "data/raw/current/F-F_Momentum_Factor_CSV.zip": "27ed60e5b2caa9ea334a261cddfa864a9926f6bf45e9677c95dfd835c5abb315",
-    "data/raw/current/F-F_Momentum_Factor_daily_CSV.zip": "e56d5bc845544e2993e77353b12c611cfce3149ef754f9b59fc67904ddadd369"
-  },
-  "monthly_source_hash": "b07e850fbafdc10ad916864bbe10a2e56facc6dc9e5ad944a35f939c7c43bffd",
-  "daily_source_hash": "0449d3400d50cf00255150b18bf3bfe2da94d21641614a0a30fc95e819855228",
+  "source_configuration": "config/sources.yaml",
+  "processed_inputs": [
+    "data/processed/current/factors_daily.parquet",
+    "data/processed/current/factors_monthly.parquet"
+  ],
   "frozen_training_scale_vintage": "historical FIZ 2024-12, estimated through inferred 2015-04 endpoint",
   "retrospective_scale_uses_test_sample": true,
   "hac_maxlags": 3,

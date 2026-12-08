@@ -18,6 +18,15 @@ def inverse_variance_weights(realized_variance, scale):
                                where=np.isfinite(values) & (values > 0)), index=variance.index)
 
 
+def common_valid_mask(original_returns, weight_series):
+    original = pd.Series(original_returns, dtype=float)
+    mask = np.isfinite(original.to_numpy(dtype=float))
+    for weights in weight_series.values():
+        aligned = pd.Series(weights, dtype=float).reindex(original.index).to_numpy(dtype=float)
+        mask &= np.isfinite(aligned)
+    return pd.Series(mask, index=original.index)
+
+
 def strategy_return(original_returns, weights):
     original = pd.Series(original_returns, dtype=float)
     weight_series = pd.Series(weights, dtype=float).reindex(original.index)

@@ -1,22 +1,28 @@
-# Presentation Outline (22 minutes)
+# Final presentation — 23 minutes
 
-| # | Slide | Central takeaway | Display | Time |
-|---:|---|---|---|---:|
-| 1 | Research question | Does inverse-RV timing survive replication and a later sample? | Title + question | 0:45 |
-| 2 | Economic motivation | Volatility varies more predictably than short-horizon expected returns | Figure 1 | 1:20 |
-| 3 | Original contribution | Moreira-Muir report broad historical alphas, not a guaranteed future premium | Paper result summary | 1:15 |
-| 4 | Algorithm | Prior-month demeaned daily RV sets next-month exposure | Equations (1)–(2) | 1:30 |
-| 5 | Data and vintages | FIZ and CIZ stay separate; factor definitions matter | Lineage diagram/table | 1:20 |
-| 6 | Endpoint audit | April 2015 exactly matches N, but remains an inference | Published vs observed N table | 1:30 |
-| 7 | Table I replication | Alphas are close, not exact; exact HC1 output is archived | Panel A/B chart/table | 1:30 |
-| 8 | Historical path | Managed market path is approximate and vintage-sensitive | Figure 3 | 1:15 |
-| 9 | Independent test | Market Sharpe falls; Momentum rises modestly | OOS Sharpe chart | 1:30 |
-| 10 | Statistical uncertainty | Every paired Sharpe interval contains zero | Bootstrap intervals | 1:20 |
-| 11 | Regimes | Results vary across 2016–19, 2020–22, 2023–25 | `results/out_of_sample/figures/regime_sharpe.png` | 1:20 |
-| 12 | Exposure risk | The Market rule can reach >4x exposure | Leverage plot | 1:30 |
-| 13 | GARCH forecasts | GARCH has lower QLIKE, which is not the same as better utility | Forecast losses/plot | 1:40 |
-| 14 | Caps and costs | Caps control exposure; simple costs reduce gross benefits | Strategy/cost table | 1:30 |
-| 15 | Critical assessment | Revised history and aggregate factors limit investment claims | Limitation-to-evidence matrix | 1:20 |
-| 16 | Conclusion and questions | Mixed OOS evidence supports caution, not a universal conclusion | 3 takeaways | 1:15 |
+Deck: final_presentation.qmd (Quarto Beamer, 16:9). The title frame plus 16 content frames form the main talk; four appendix frames are reserved for questions. The presentation is structured around the three empirical experiments and the four-part research story, not the repository's development history.
 
-Total planned speaking time: approximately 22 minutes, leaving 2–3 minutes for questions. Figures are generated from local tables and scripts, not screenshots of the paper.
+| Frame | Topic | Time | Course requirement |
+|---:|---|---:|---|
+| 1 | Title and opening | 0:30 | Motivation |
+| 2 | Research question and scope | 1:00 | All five |
+| 3 | Conditional mean-variance motivation | 1:30 | 1 |
+| 4 | Historical risk-return sort | 1:00 | 1–2 |
+| 5 | Original allocation rule | 2:00 | 1 |
+| 6 | Historical data and spanning regressions | 1:00 | 1–2 |
+| 7 | Historical Table I comparison | 1:45 | 2 |
+| 8 | Subsequent-sample design | 1:00 | 3 |
+| 9 | Subsequent-sample Sharpe results | 1:30 | 3 |
+| 10 | HAC and bootstrap uncertainty | 1:30 | 3 |
+| 11 | Exposure and institutional limitations | 1:30 | 4 |
+| 12 | GARCH forecast design | 2:00 | 5 |
+| 13 | Forecast accuracy | 1:15 | 5 |
+| 14 | Five strategies and common calibration | 1:15 | 5 |
+| 15 | Portfolio performance and uncertainty | 2:00 | 5 |
+| 16 | Costs and further developments | 1:30 | 4–5 |
+| 17 | Conclusions | 1:00 | All five |
+| | **Total** | **23:15** | |
+
+The main talk emphasizes Market in the extension and retains Momentum as a secondary matched-sample case. Backup frames contain historical coefficient diagnostics, the full Momentum matched table, GARCH diagnostics and references. Use the original and common-calibrated RV model labels consistently; do not mix the 4.26x and 4.89x exposure figures.
+
+The existing research outputs support all figures and tables. No pipeline execution is needed for preparation of this deck.

@@ -1,22 +1,13 @@
 """Independent numerical checks and evidence-ledger generation."""
 
-import hashlib
-import json
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 import numpy as np
 import pandas as pd
 import yaml
 
 from src.replication_final import ROOT
-
-
-def _sha256(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _claim(identifier, statement, source, method, expected, actual, tolerance, status="VERIFIED", qualification=""):
@@ -34,26 +25,27 @@ def run_independent_audit(output_dir=None):
     output_dir = Path(output_dir or ROOT / "docs" / "audits")
     output_dir.mkdir(parents=True, exist_ok=True)
     ledger = []
-    manifest = json.loads((ROOT / "data" / "manifest.json").read_text(encoding="utf-8"))
-    for item in manifest["files"]:
-        path = ROOT / item["relative_path"]
-        actual_hash = _sha256(path) if path.exists() else "MISSING"
-        passed = actual_hash == item["sha256"]
-        ledger.append({"claim_id": f"DATA_HASH_{item['id']}_{item['vintage']}",
-            "numerical_statement": f"SHA-256 matches manifest for {item['filename']}",
-            "dataset_sample": item["vintage"], "implementation_method": "download_data.sha256_file",
-            "source_artifact": item["relative_path"], "independent_verification_method": "separate hashlib streaming implementation",
-            "expected_or_recorded_value": item["sha256"], "independently_computed_value": actual_hash,
-            "absolute_difference": 0 if passed else np.nan, "tolerance": 0,
-            "verification_result": "PASS" if passed else "FAIL",
-            "status": "VERIFIED" if passed else "FAILED", "qualification": "raw bytes unchanged"})
+    sources = yaml.safe_load((ROOT / "config" / "sources.yaml").read_text(encoding="utf-8"))["sources"]
+    expected_inputs = []
+    for source in sources:
+        if "current" in source:
+            expected_inputs.append(ROOT / "data" / "raw" / "current" / unquote(Path(urlparse(source["current"]).path).name))
+        if "historical" in source:
+            expected_inputs.append(ROOT / "data" / "raw" / "historical_fiz_202412" / unquote(Path(urlparse(source["historical"]).path).name))
+        if "url" in source:
+            expected_inputs.append(ROOT / "data" / "raw" / "author" / unquote(Path(urlparse(source["url"]).path).name))
+    present_inputs = sum(path.is_file() for path in expected_inputs)
+    ledger.append(_claim("COMMITTED_INPUTS_PRESENT", "All configured research source files are present in data/raw",
+        "Repository committed input datasets", "Existence check against configured filenames",
+        len(expected_inputs), present_inputs, 0,
+        qualification="Committed raw dataset bytes are the reproducibility source; no checksum lock is used."))
 
     daily_path = ROOT / "data" / "processed" / "historical" / "factors_daily.parquet"
     monthly_path = ROOT / "data" / "processed" / "historical" / "factors_monthly.parquet"
     daily = pd.read_parquet(daily_path)
     monthly = pd.read_parquet(monthly_path)
     monthly.index = pd.PeriodIndex(monthly.index, freq="M")
-    variance_output = pd.read_csv(ROOT / "results" / "original_algorithm" / "realized_variance_monthly.csv", parse_dates=["date"])
+    variance_output = pd.read_csv(ROOT / "results" / "replication_final" / "realized_variance_monthly.csv", parse_dates=["date"])
     stored_july = variance_output[(variance_output.data_vintage == "historical") &
         (variance_output.factor == "mkt_rf") & (variance_output.date.dt.to_period("M") == pd.Period("1926-07", "M")) &
         (variance_output.specification == "paper_demeaned_sum")].realized_variance.iloc[0]
@@ -90,25 +82,12 @@ def run_independent_audit(output_dir=None):
         status="PARTIALLY_VERIFIED",
         qualification="The April outcome is multiplied by March RV only."))
 
-    panel_a_path = ROOT / "results" / "replication_final" / "table_i_panel_a.csv"
-    panel_a = pd.read_csv(panel_a_path)
-    mkt_result = panel_a[(panel_a.factor == "Mkt-RF") & (panel_a.sample_specification == "inferred_April_2015")].iloc[0]
-    sample = final_managed[(final_managed.factor == "mkt_rf") & (final_managed.sample_specification == "inferred_April_2015") & final_managed.valid].copy()
-    sample["month"] = sample.date.dt.to_period("M")
-    sample = sample.set_index("month").join(monthly["mkt_rf"].rename("predictor"), how="inner")
-    design = np.column_stack([np.ones(len(sample)), sample.predictor.to_numpy(dtype=float)])
-    coefficients, _, _, _ = np.linalg.lstsq(design, sample.volatility_managed_return.to_numpy(dtype=float), rcond=None)
-    independent_alpha = float(coefficients[0] * 1200)
-    ledger.append(_claim("TABLE1_MKT_ALPHA", "Reconstructed Panel A market annualized alpha",
-        "Historical FIZ, inferred 1926-07 to 2015-04", "Closed-form least-squares via NumPy lstsq, independent of statsmodels", float(mkt_result.estimated_alpha_annual_percent), independent_alpha, 1e-10,
-        status="PARTIALLY_VERIFIED",
-        qualification=f"N={int(mkt_result.n)}; HC1 standard error is verified separately by statsmodels output, not this OLS coefficient check."))
-
     final_managed = pd.read_csv(ROOT / "results" / "replication_final" / "managed_returns.csv", parse_dates=["date"])
     final_managed = final_managed[(final_managed.sample_specification == "inferred_April_2015") & final_managed.valid]
     panel_results = pd.read_csv(ROOT / "results" / "replication_final" / "table_i_panel_a_b.csv")
     factor_columns = {label: factor for factor, label in {"mkt_rf": "Mkt-RF", "smb_ff3": "SMB", "hml": "HML",
                                                            "mom": "Mom", "rmw": "RMW", "cma": "CMA"}.items()}
+    coefficient_differences = []
     for reported in panel_results[panel_results.sample_specification == "inferred_April_2015"].itertuples():
         factor_column = factor_columns[reported.factor]
         series = final_managed[final_managed.factor == factor_column].copy()
@@ -123,26 +102,24 @@ def run_independent_audit(output_dir=None):
         meat = design.T @ (design * (residuals**2)[:, None])
         covariance_hc1 = len(series) / (len(series) - design.shape[1]) * inverse_cross_product @ meat @ inverse_cross_product
         independent_se_annual_percent = np.sqrt(covariance_hc1[0, 0]) * 1200
-        label = f"TABLE_I_{reported.factor}_{reported.panel}"
-        ledger.append(_claim(f"{label}_BETA", f"Panel {reported.panel} factor beta coefficient",
-            "Historical FIZ, inferred April 2015", "Independent NumPy least-squares with explicit design matrix",
-            float(reported.estimated_factor_beta), float(coefficients[1]), 1e-10,
-            status="PARTIALLY_VERIFIED", qualification="Replication-vintage/sample conventions remain inferred."))
-        ledger.append(_claim(f"{label}_R2", f"Panel {reported.panel} regression R-squared",
-            "Historical FIZ, inferred April 2015", "Independent residual and total sum-of-squares calculation",
-            float(reported.r_squared), float(independent_r_squared), 1e-12,
-            status="PARTIALLY_VERIFIED", qualification="Replication-vintage/sample conventions remain inferred."))
-        ledger.append(_claim(f"{label}_HC1_SE", f"Panel {reported.panel} annualized HC1 alpha standard error",
-            "Historical FIZ, inferred April 2015", "Explicit HC1 sandwich covariance matrix from NumPy residuals",
-            float(reported.estimated_hc1_alpha_se_annual_percent), float(independent_se_annual_percent), 1e-9,
-            status="PARTIALLY_VERIFIED", qualification="HC1 is our documented choice; paper specifies heteroskedasticity adjustment but not exact estimator."))
+        coefficient_differences.extend([
+            abs(float(reported.estimated_alpha_annual_percent) - float(coefficients[0] * 1200)),
+            abs(float(reported.estimated_factor_beta) - float(coefficients[1])),
+            abs(float(reported.r_squared) - float(independent_r_squared)),
+            abs(float(reported.estimated_hc1_alpha_se_annual_percent) - float(independent_se_annual_percent)),
+        ])
+    ledger.append(_claim("TABLE_I_PANELS_A_B", "All 12 April-endpoint Panel A/B regressions reproduce independently",
+        "Historical FIZ, inferred sample through April 2015", "NumPy least squares, direct R-squared and explicit HC1 sandwich for every factor/panel",
+        0.0, max(coefficient_differences), 1e-9,
+        status="PARTIALLY_VERIFIED", qualification="Exact endpoint and FIZ vintage remain inferred/different from the publication vintage."))
 
     count_rows = pd.read_csv(ROOT / "results" / "replication_final" / "table_i_panel_a.csv")
-    for row in count_rows[count_rows.sample_specification == "inferred_April_2015"].itertuples():
-        ledger.append(_claim(f"SAMPLE_N_{row.factor}", f"Natural observation count for {row.factor}",
-            "Historical FIZ, configured sample through April 2015", "Count valid outcomes after data-start and explicit one-month lag",
-            float(row.published_n), float(row.n), 0,
-            status="PARTIALLY_VERIFIED", qualification="The endpoint inference matches published N but is not explicitly documented."))
+    primary_counts = count_rows[count_rows.sample_specification == "inferred_April_2015"]
+    maximum_count_difference = int((primary_counts.n - primary_counts.published_n).abs().max())
+    ledger.append(_claim("TABLE_I_N_COUNTS", "All six natural April-endpoint sample counts equal published N",
+        "Historical FIZ, inferred sample through April 2015", "Count valid outcomes from source starts after an explicit one-month lag",
+        0.0, float(maximum_count_difference), 0,
+        status="PARTIALLY_VERIFIED", qualification="Matching counts support the April inference but do not document it in the paper text."))
 
     oos_path = ROOT / "results" / "out_of_sample" / "monthly_strategy_returns.csv"
     if oos_path.exists():
@@ -168,15 +145,34 @@ def run_independent_audit(output_dir=None):
     if forecast_accuracy_path.exists() and forecast_path.exists():
         accuracy = pd.read_csv(forecast_accuracy_path)
         forecasts = pd.read_csv(forecast_path)
-        market_garch = forecasts[(forecasts.factor == "mkt_rf") & (forecasts.forecast_method == "Gaussian_GARCH11") &
-                                 (forecasts.outcome_month >= "2016-01") & (forecasts.outcome_month <= "2025-12")].copy()
-        ratio = market_garch.target_variance_21d / market_garch.forecast_variance_21d
-        independent_qlike = float((ratio - np.log(ratio) - 1).mean())
-        stored_qlike = float(accuracy[(accuracy.factor == "mkt_rf") & (accuracy.forecast_method == "Gaussian_GARCH11")].qlike.iloc[0])
-        ledger.append(_claim("GARCH_MKT_QLIKE", "Market 2016-2025 GARCH mean QLIKE",
-            "Current revised French daily factors, 2016-01 to 2025-12", "Independent direct QLIKE formula on saved forecasts and targets",
-            stored_qlike, independent_qlike, 1e-12, status="PARTIALLY_VERIFIED",
-            qualification="Forecast generation/estimation is not independently re-fitted by this score check."))
+        score_differences = []
+        for factor in ("mkt_rf", "mom"):
+            factor_forecasts = forecasts[(forecasts.factor == factor) &
+                (forecasts.outcome_month >= "2016-01") & (forecasts.outcome_month <= "2025-12")]
+            method_series = {}
+            for method, group in factor_forecasts.groupby("forecast_method"):
+                valid = group[np.isfinite(group.forecast_variance_21d) & np.isfinite(group.target_variance_21d) &
+                              (group.forecast_variance_21d > 0) & (group.target_variance_21d > 0)]
+                method_series[method] = valid.set_index("outcome_month")
+            common_months = set.intersection(*(set(group.index) for group in method_series.values()))
+            common_months = sorted(common_months)
+            garch_common = method_series["Gaussian_GARCH11"].loc[common_months]
+            target = garch_common.target_variance_21d.to_numpy(dtype=float)
+            forecast = garch_common.forecast_variance_21d.to_numpy(dtype=float)
+            ratio = target / forecast
+            independent_qlike = float((ratio - np.log(ratio) - 1).mean())
+            independent_mse = float(np.mean((forecast - target) ** 2))
+            stored_rows = accuracy[(accuracy.factor == factor) &
+                (accuracy.forecast_method == "Gaussian_GARCH11") &
+                (accuracy.sample_design == "common_all_forecasts")]
+            stored = stored_rows.iloc[0]
+            score_differences.extend([abs(float(stored.qlike) - independent_qlike),
+                                      abs(float(stored.variance_forecast_mse) - independent_mse)])
+        ledger.append(_claim("GARCH_COMMON_LOSSES", "Market and Momentum common-month GARCH QLIKE/MSE match independent formulas",
+            "Current revised French daily factors, 2016-01 to 2025-12 common valid months",
+            "Direct QLIKE and variance-MSE formulas recomputed from common aligned forecast/target rows",
+            0.0, max(score_differences), 1e-12, status="PARTIALLY_VERIFIED",
+            qualification="Forecast generation and rolling estimation are not independently re-fitted here."))
 
     extension_forecasts = ROOT / "results" / "extensions" / "variance_forecasts.csv"
     if extension_forecasts.exists():
@@ -224,7 +220,7 @@ def run_independent_audit(output_dir=None):
     text += ("\n## Limitations\n\n"
         "The April 2015 cutoff is empirically inferred from the six published N counts; the supplied paper text states only 1926–2015. The 2024 FIZ archive is not the paper's original data snapshot. OOS results are pseudo-out-of-sample because current CRSP/CIZ history is revised. Full GARCH results are independently checked only after a selected forecast recursion is available; complete optimizer/parameter estimation is not independently re-estimated here.\n")
     (output_dir / "final_numerical_audit.md").write_text(text, encoding="utf-8")
-    verified_components = "raw-source hashes; selected realized variance; selected normalization and managed-return formula; independent Panel A/B OLS coefficients, R-squared, HC1 covariance; natural sample counts; OOS Market Sharpe/drawdown; forecast-loss arithmetic; selected GARCH forecast recursion; one cost scenario" if len(verified) else "none"
+    verified_components = "committed input files present; selected realized variance; selected normalization and managed-return formula; independent Panel A/B OLS coefficients, R-squared, HC1 covariance; natural sample counts; OOS Market Sharpe/drawdown; forecast-loss arithmetic; selected GARCH forecast recursion; one cost scenario" if len(verified) else "none"
     partial_components = "April 2015 endpoint inference; exact paper replication across the later FIZ vintage; revised-history pseudo-OOS interpretation; full GARCH parameter estimation and optimizer behavior; simplified transaction-cost economic applicability"
     signoff = (f"# Research Sign-off Summary\n\n"
         f"- **VERIFIED:** {len(verified)} independent checks passed. Components: {verified_components}.\n"

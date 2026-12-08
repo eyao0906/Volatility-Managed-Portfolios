@@ -1,7 +1,4 @@
-.PHONY: phase1 test full-research
-
-phase1:
-	py -m scripts.run_phase1
+.PHONY: test full-research
 
 test:
 	py -m pytest

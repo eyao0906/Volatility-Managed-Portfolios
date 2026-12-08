@@ -1,1 +1,1 @@
-Presentation figures are copied from the reproducible figure outputs by `scripts/run_full_research.py`. They should not be edited independently; regenerate from the result tables and scripts.
+Presentation figures are referenced directly from the canonical outputs in `results/replication_final/figures/`, `results/out_of_sample/figures/`, and `results/extensions/figures/`. The workflow does not keep duplicate copies here.

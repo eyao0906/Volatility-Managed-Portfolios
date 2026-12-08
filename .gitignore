@@ -1,8 +1,6 @@
 __pycache__/
 .pytest_cache/
 *.py[cod]
-data/raw/**/*.zip
-data/raw/**/*.csv
 data/processed/**/*.parquet
 data/processed/**/*.metadata.json
 report/final_report_draft.html

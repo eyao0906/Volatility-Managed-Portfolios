@@ -23,8 +23,6 @@ def build_processed(vintage, frequency):
     sources = yaml.safe_load((ROOT / "config" / "sources.yaml").read_text(encoding="utf-8"))["sources"]
     monthly = frequency == "monthly"
     inputs = {}
-    manifest_path = ROOT / "data" / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {"files": []}
     for source in sources:
         if source["format"] != "french_zip" or source["frequency"] != frequency:
             continue
@@ -35,14 +33,8 @@ def build_processed(vintage, frequency):
             continue
         path = ROOT / "data" / "raw" / source_vintage / Path(source["current"] if vintage == "current" else source["historical"]).name
         if not path.exists():
-            continue
+            raise FileNotFoundError(f"Required saved input is missing: {path.relative_to(ROOT)}")
         parsed = parse_french_zip(path, frequency)
-        vintage_key = "historical_fiz_202412" if vintage == "historical" else "current"
-        for item in manifest["files"]:
-            if item["id"] == source["id"] and item["vintage"] == vintage_key:
-                item.update({"first_observation": str(parsed.index.min().date()),
-                             "last_observation": str(parsed.index.max().date()),
-                             "parsing_status": "PASS", "validation_status": "parsed; statistical validation in results/data_validation"})
         selected = [name for name in source["factors"] if name in parsed.columns]
         for name in source["factors"]:
             if name not in parsed.columns:
@@ -72,5 +64,4 @@ def build_processed(vintage, frequency):
         "raw_values_preserved": True,
     }
     output.with_suffix(".metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return combined

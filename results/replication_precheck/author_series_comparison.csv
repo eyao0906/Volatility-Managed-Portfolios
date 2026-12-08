@@ -1,7 +1,0 @@
-factor,overlap_n,correlation_managed,mean_difference_computed_minus_author,rmse,author_original_correlation,compatibility_note
-mkt_rf,1176,0.9999749886292059,8.154734178948847e-07,0.00037978447532374665,0.9999883307886549,Author returns are reported in percent and converted to decimal; different source vintage/normalization may remain.
-smb_ff3,1176,0.9990265494557049,5.7242166637769445e-05,0.0015989642098321417,0.999299390910139,Author returns are reported in percent and converted to decimal; different source vintage/normalization may remain.
-hml,1176,0.998481642915652,-0.00016420447127474957,0.002667695183283159,0.9992433776803792,Author returns are reported in percent and converted to decimal; different source vintage/normalization may remain.
-mom,1176,0.9981368611115393,-0.00023902237226965833,0.003145439200773202,0.9991834310548243,Author returns are reported in percent and converted to decimal; different source vintage/normalization may remain.
-rmw,737,0.9965608025855811,-0.00030450028510804365,0.0024305098459076226,0.9986453809327049,Author returns are reported in percent and converted to decimal; different source vintage/normalization may remain.
-cma,737,0.9907917620255312,-7.538064531965024e-05,0.0031950572873014004,0.9986517043270444,Author returns are reported in percent and converted to decimal; different source vintage/normalization may remain.

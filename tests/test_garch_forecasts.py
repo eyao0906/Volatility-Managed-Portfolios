@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 from src.garch_forecasts import forecast_garch_month, forecast_ar1_log_variance
+from src.run_extensions import _forecast_scores, _test_outcomes
 
 
 def test_garch_forecast_uses_only_daily_observations_through_decision_month():
@@ -26,3 +27,24 @@ def test_ar1_log_variance_returns_positive_bias_corrected_forecast():
     forecast = forecast_ar1_log_variance(variance, months[-1])
     assert forecast["forecast_variance_21d"] > 0
     assert forecast["bias_correction"] == "exp(mu + residual_variance / 2)"
+
+
+def test_forecast_loss_comparison_uses_explicit_common_month_intersection():
+    rows = []
+    for method, forecasts in (("lagged_realized_variance", [1.0, 1.0]),
+                              ("AR1_log_realized_variance", [1.2, 1.2]),
+                              ("Gaussian_GARCH11", [np.nan, 0.9])):
+        for month, forecast in zip(pd.period_range("2016-01", periods=2, freq="M"), forecasts):
+            rows.append({"factor": "mkt_rf", "forecast_method": method, "outcome_month": month,
+                         "forecast_variance_21d": forecast, "target_variance_21d": 1.1})
+    result = _forecast_scores(pd.DataFrame(rows))
+    common = result[result.sample_design == "common_all_forecasts"]
+    assert set(common.n) == {1}
+    assert set(common.excluded_test_months) == {"2016-01"}
+
+
+def test_forecast_outcome_window_excludes_training_observations():
+    months = pd.PeriodIndex(["2015-12", "2016-01", "2025-12", "2026-01"], freq="M")
+    frame = pd.DataFrame({"outcome_month": months, "forecast": [1, 2, 3, 4]})
+    selected = _test_outcomes(frame, "2016-01", "2025-12")
+    assert selected.forecast.tolist() == [2, 3]

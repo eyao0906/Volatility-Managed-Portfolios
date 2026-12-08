@@ -15,7 +15,7 @@ NEW_START, NEW_END = pd.Period("2016-01", "M"), pd.Period("2025-12", "M")
 
 
 def validate_vintage(vintage, output_dir=None):
-    output_dir = Path(output_dir or ROOT / "results" / "data_validation")
+    output_dir = Path(output_dir or ROOT / "results" / "replication_final" / "data_validation" / vintage)
     output_dir.mkdir(parents=True, exist_ok=True)
     monthly_path = ROOT / "data" / "processed" / vintage / "factors_monthly.parquet"
     daily_path = ROOT / "data" / "processed" / vintage / "factors_daily.parquet"
@@ -84,19 +84,11 @@ def validate_vintage(vintage, output_dir=None):
     }
     for filename, rows in outputs.items():
         pd.DataFrame(rows).to_csv(output_dir / filename, index=False)
-    manifest_path = ROOT / "data" / "manifest.json"
-    if manifest_path.exists():
-        import json
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        for item in manifest["files"]:
-            if item.get("vintage") in {vintage, "historical_fiz_202412" if vintage == "historical" else "current"}:
-                item["validation_status"] = "PASS" if not missing or all(row.get("missing_values", 0) == 0 for row in missing) else "WARN_missing_values_reported"
-        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return coverage, missing, stats, cross_frequency
 
 
 def write_validation_report(output_dir=None):
-    output_dir = Path(output_dir or ROOT / "results" / "data_validation")
+    output_dir = Path(output_dir or ROOT / "results" / "replication_final" / "data_validation")
     coverage = pd.read_csv(output_dir / "coverage_summary.csv")
     missing = pd.read_csv(output_dir / "missing_value_summary.csv")
     cross = pd.read_csv(output_dir / "cross_frequency_checks.csv")

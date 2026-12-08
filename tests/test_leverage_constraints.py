@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.strategy_comparison import cap_long_exposure, inverse_variance_weights, strategy_return
+from src.strategy_comparison import cap_long_exposure, common_valid_mask, inverse_variance_weights, strategy_return
 from src.transaction_costs import apply_transaction_costs
 
 
@@ -32,3 +32,12 @@ def test_original_inverse_variance_preserves_raw_variance_units_and_flags_zero()
     assert weights.iloc[0] == 0.5
     assert np.isnan(weights.iloc[1])
     assert np.isnan(weights.iloc[2])
+
+
+def test_common_mask_requires_every_compared_strategy_to_be_valid():
+    index = pd.period_range("2020-01", periods=4, freq="M")
+    returns = pd.Series([0.01, 0.02, 0.03, 0.04], index=index)
+    rv_weights = pd.Series([1.0, 1.1, 1.2, 1.3], index=index)
+    garch_weights = pd.Series([1.0, np.nan, 1.2, np.nan], index=index)
+    mask = common_valid_mask(returns, {"rv": rv_weights, "garch": garch_weights})
+    assert mask.tolist() == [True, False, True, False]

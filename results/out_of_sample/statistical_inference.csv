@@ -1,7 +1,7 @@
-factor,sharpe_difference_managed_minus_unmanaged,bootstrap_ci_2_5_percent,bootstrap_ci_97_5_percent,bootstrap_probability_difference_le_zero,bootstrap_replicates,block_length_months,n,method
-mkt_rf,-0.23021153236963432,-0.8505790229826143,0.5148678204866389,0.741,1000,6,120,paired circular moving-block bootstrap
-smb_ff3,-0.12867305901512227,-0.48684947319087746,0.24147474809594924,0.733,1000,6,120,paired circular moving-block bootstrap
-hml,-0.23859255104315508,-0.6868152692268905,0.19358261270537422,0.848,1000,6,120,paired circular moving-block bootstrap
-mom,0.10513620860759934,-0.28120333575874434,0.5070817635310353,0.325,1000,6,120,paired circular moving-block bootstrap
-rmw,-0.017796455263716593,-0.38621905910200144,0.3284681033707384,0.528,1000,6,120,paired circular moving-block bootstrap
-cma,-0.2026431808785394,-0.6319382287222548,0.22912730704882844,0.798,1000,6,120,paired circular moving-block bootstrap
+factor,sharpe_difference_managed_minus_unmanaged,bootstrap_ci_2_5_percent,bootstrap_ci_97_5_percent,bootstrap_probability_difference_le_zero,bootstrap_replicates,block_length_months,n,calendar_months,method
+mkt_rf,-0.2302115323696341,-0.8505790229826141,0.5148678204866389,0.741,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+smb_ff3,-0.12867305901512227,-0.48684947319087746,0.24147474809594924,0.733,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+hml,-0.23859255104315508,-0.6868152692268905,0.19358261270537422,0.848,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,0.10513620860759934,-0.28120333575874434,0.5070817635310353,0.325,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+rmw,-0.017796455263716593,-0.38621905910200144,0.3284681033707384,0.528,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+cma,-0.2026431808785394,-0.6319382287222548,0.22912730704882844,0.798,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps

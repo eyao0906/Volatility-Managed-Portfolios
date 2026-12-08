@@ -1,3 +1,15 @@
-factor,sharpe_difference_managed_minus_unmanaged,bootstrap_ci_2_5_percent,bootstrap_ci_97_5_percent,bootstrap_probability_difference_le_zero,bootstrap_replicates,block_length_months,n,method
-mkt_rf,0.2538640369974773,-0.16587622738887528,0.5850308328114413,0.107,1000,6,120,paired circular moving-block bootstrap
-mom,0.008586640626922548,-0.17245041409722564,0.1557183128762406,0.467,1000,6,113,paired circular moving-block bootstrap
+factor,comparison,sharpe_difference_managed_minus_unmanaged,bootstrap_ci_2_5_percent,bootstrap_ci_97_5_percent,bootstrap_probability_difference_le_zero,bootstrap_replicates,block_length_months,n,calendar_months,method
+mkt_rf,GARCH_vs_original_RV,0.2264452413238518,-0.17789439099761387,0.5385991920216597,0.116,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mkt_rf,GARCH_cap_1_5_vs_RV_cap_1_5,0.10723630855050026,-0.13391759361619346,0.35249981122258844,0.171,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mkt_rf,GARCH_cap_1_0_vs_RV_cap_1_0,0.029462268558983262,-0.22927963015493802,0.28637230143709924,0.394,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mkt_rf,GARCH_cap_1_5_vs_unmanaged,0.023652504627842963,-0.3495771639720107,0.46436158819950435,0.47,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mkt_rf,common_calibrated_GARCH_vs_RV,0.22644524132385158,-0.17789439099761398,0.5385991920216597,0.116,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mkt_rf,common_calibrated_GARCH_cap_1_5_vs_RV_cap_1_5,0.0768323243845368,-0.15628174371753634,0.31051540014410955,0.227,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mkt_rf,common_calibrated_GARCH_cap_1_0_vs_RV_cap_1_0,0.009419777350862968,-0.2366605228974465,0.2601463942750262,0.452,1000,6,120,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,GARCH_vs_original_RV,0.008780397137701651,-0.16659795653324894,0.17926987815946754,0.457,1000,6,113,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,GARCH_cap_1_5_vs_RV_cap_1_5,0.004706487464430836,-0.16786399413163772,0.1709379109499786,0.484,1000,6,113,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,GARCH_cap_1_0_vs_RV_cap_1_0,-0.002856513730444321,-0.17533512117642389,0.15938975690760002,0.505,1000,6,113,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,GARCH_cap_1_5_vs_unmanaged,0.1510892424252462,-0.2296025081211219,0.5125399107850405,0.231,1000,6,113,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,common_calibrated_GARCH_vs_RV,0.008780397137701623,-0.16659795653324883,0.17926987815946754,0.457,1000,6,113,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,common_calibrated_GARCH_cap_1_5_vs_RV_cap_1_5,0.00858664062692252,-0.16704736155810304,0.17908901626884444,0.457,1000,6,113,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps
+mom,common_calibrated_GARCH_cap_1_0_vs_RV_cap_1_0,0.0020311303916956958,-0.1688820275159944,0.1688129869064388,0.483,1000,6,113,120,paired circular calendar-time moving-block bootstrap; missing months retained as gaps

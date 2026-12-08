@@ -1,0 +1,7 @@
+factor,published_n,constructed_n,difference_constructed_minus_published,note
+Mkt-RF,1065.0,1065,0.0,"Natural data coverage and one-month lag; April 2015 endpoint is inferred, no observations trimmed."
+SMB,1065.0,1065,0.0,"Natural data coverage and one-month lag; April 2015 endpoint is inferred, no observations trimmed."
+HML,1065.0,1065,0.0,"Natural data coverage and one-month lag; April 2015 endpoint is inferred, no observations trimmed."
+Mom,1060.0,1060,0.0,"Natural data coverage and one-month lag; April 2015 endpoint is inferred, no observations trimmed."
+RMW,621.0,621,0.0,"Natural data coverage and one-month lag; April 2015 endpoint is inferred, no observations trimmed."
+CMA,621.0,621,0.0,"Natural data coverage and one-month lag; April 2015 endpoint is inferred, no observations trimmed."
