@@ -193,7 +193,7 @@ The main historical results are recovered in @tbl-replication. In Panel A, Marke
 
 The Panel A regression coefficients provide a stronger check than the alpha values alone. In @tbl-panel-a, estimated betas are generally close to their published counterparts, and the managed series are only partly explained by static factor exposure. Market, Momentum and Profitability reject a zero intercept at the 5% level under the adopted HC1 standard errors; Value is marginal at approximately the 9% level, and Size and Investment are insignificant.
 
-| Factor | Published alpha | Reconstructed alpha | Published beta | Reconstructed beta | $R^2$ | HC1 SE | t | p | N |
+| Factor | Paper $\alpha$ | Our $\alpha$ | Paper $\beta$ | Our $\beta$ | $R^2$ | HC1 SE | $t$ | $p$ | $N$ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Mkt-RF | 4.86 | 4.953 | 0.61 | 0.601 | 0.361 | 1.568 | 3.159 | 0.0016 | 1,065 |
 | SMB | -0.58 | -0.519 | 0.62 | 0.602 | 0.363 | 0.920 | -0.564 | 0.5730 | 1,065 |
@@ -528,7 +528,31 @@ The December endpoint does not change the principal qualitative result. It inclu
 
 ## Supplementary exposure-cap sensitivity
 
-A 1.0-times cap is also evaluated in the stored extension results. For the common-calibrated Market RV and GARCH strategies, the corresponding Sharpe ratios are 0.843 and 0.853, with annualized volatility of 9.05% and 9.68%, respectively. These variants illustrate the sensitivity of exposure and risk to a stricter constraint. They are not selected as headline models based on realized Sharpe.
+A 1.0-times cap is also evaluated in the stored extension results. The following table retains this sensitivity without treating the highest ex-post Sharpe as the selected strategy.
+
+| Factor | Forecast rule | Ann. volatility | Sharpe |
+|---|---|---:|---:|
+| Market | Common-calibrated RV | 9.05% | 0.843 |
+| Market | GARCH | 9.68% | 0.853 |
+| Momentum | Common-calibrated RV | 4.33% | 0.146 |
+| Momentum | GARCH | 5.95% | 0.148 |
+
+: Strategy performance with a 1.0-times exposure cap, on the same 120 Market and 113 Momentum matched months as the primary extension. {#tbl-strict-cap}
+
+The stricter cap changes both realized risk and return. The results are descriptive sensitivities to the exposure constraint, not evidence of an optimal cap.
+
+## Supplementary Market cost sensitivity
+
+| Strategy | Gross | 1 bp | 5 bp | 10 bp | 25 bp |
+|---|---:|---:|---:|---:|---:|
+| M1 | 0.593 | 0.538 | 0.517 | 0.490 | 0.410 |
+| M2 | 0.770 | 0.736 | 0.720 | 0.699 | 0.637 |
+| M3 | 0.819 | 0.796 | 0.784 | 0.769 | 0.725 |
+| M4 | 0.847 | 0.824 | 0.812 | 0.797 | 0.753 |
+
+: Gross and net Market Sharpe ratios for the four managed strategies under common calibration. Net columns all include the assumed 200 bp annual financing spread on exposure above one, in addition to the indicated one-way weight-change cost. {#tbl-full-cost}
+
+The net Sharpe decreases as the assumed trading charge rises. For M4, even the smallest nonzero cost scenario leaves a Sharpe close to the unmanaged gross value. The full set of original-FIZ calibration variants and cost scenarios is retained in the extension output directory. These supplementary results reinforce the sensitivity of gross performance differences to practical assumptions.
 
 ## Implementation and supporting results
 
