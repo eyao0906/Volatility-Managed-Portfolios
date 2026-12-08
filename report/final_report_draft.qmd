@@ -118,8 +118,8 @@ Panel B also controls for the remaining Fama–French three-factor returns, with
 The standalone annualized arithmetic excess return, volatility and Sharpe ratio of a monthly excess-return series $x_t$ are
 
 $$
-\widehat\mu_{\rm ann}=12\bar x,\qquad
-\widehat\sigma_{\rm ann}=\sqrt{12}s(x),\qquad
+\widehat\mu_{\mathrm{ann}}=12\bar x,\qquad
+\widehat\sigma_{\mathrm{ann}}=\sqrt{12}s(x),\qquad
 \widehat{SR}=\sqrt{12}\frac{\bar x}{s(x)}.
 $$
 
@@ -379,10 +379,10 @@ Two simpler forecasts provide benchmarks for forecast accuracy. Lagged RV uses $
 For a positive realized target $V$ and forecast $\widehat V$, the two loss measures are
 
 $$
-L_{\rm QLIKE}(V,\widehat V)
+L_{\mathrm{QLIKE}}(V,\widehat V)
 =\frac{V}{\widehat V}-\log\!\left(\frac{V}{\widehat V}\right)-1,
 \qquad
-L_{\rm SE}(V,\widehat V)=(V-\widehat V)^2.
+L_{\mathrm{SE}}(V,\widehat V)=(V-\widehat V)^2.
 $$
 
 Lower average QLIKE or mean squared error indicates better forecasting under the respective criterion. Neither loss directly measures the investment outcome of the inverse-variance rule, which also depends on the next factor return.
