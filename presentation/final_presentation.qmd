@@ -33,10 +33,10 @@ Moreira and Muir (2017) scale factor excess returns by inverse prior-month reali
 | Experiment | Question |
 |---|---|
 | Historical replication | Can the original factor-level results be recovered? |
-| Subsequent sample | Do the benefits persist in 2016–2025? |
-| Practical extensions | Do better variance forecasts and exposure limits help? |
+| Subsequent sample | Do the benefits persist in out-of-sample 2016–2025? |
+| GARCH extensions | Do better variance forecasts and exposure limits help? |
 
-**Scope:** six U.S. equity factors for the first two experiments; Market and Momentum for the extensions. We focus on Table I and selected practical modifications, not the paper's full multifactor or structural analysis.
+**Scope:** six U.S. equity factors for the first two experiments; Market and Momentum for the extensions. We focus on inverse-variance algorithm results in Table I and selected practical modifications, not the paper's full multifactor or structural analysis.
 
 ## Why adjust exposure to volatility?
 
