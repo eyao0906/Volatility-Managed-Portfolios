@@ -1,3 +1,15 @@
+---
+format:
+  pdf:
+    pdf-engine: lualatex
+    fontsize: 11pt
+    linestretch: 1.0
+    geometry:
+      - margin=1.5cm
+    toc: false
+    keep-tex: false
+---
+
 ## Slide 1 — Volatility-Managed Portfolios (0:30 | cumulative 0:30)
 
 Hi everyone. Today I will present my analytical study of Moreira and Muir’s 2017 paper, *Volatility-Managed Portfolios*. The authors investigate whether dynamically adjusting exposure according to past volatility creates additional investment value beyond holding the original factor portfolios. In particular, they focus on historical U.S. equity factors. My project asks whether this rule remains useful beyond their historical sample.
