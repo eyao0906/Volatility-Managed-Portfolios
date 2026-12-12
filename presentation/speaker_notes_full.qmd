@@ -1,0 +1,299 @@
+## Slide 1 — Volatility-Managed Portfolios (0:30 | cumulative 0:30)
+
+Hi everyone. Today I will present my analytical study of Moreira and Muir’s 2017 paper, *Volatility-Managed Portfolios*. The authors investigate whether dynamically adjusting exposure according to past volatility creates additional investment value beyond holding the original factor portfolios. In particular, they focus on historical U.S. equity factors. My project asks whether this rule remains useful beyond their historical sample.
+
+## Slide 2 — Research question (1:00 | cumulative 1:30)
+
+*Gesture to the three rows.*
+
+We will walk through the project with three experiments. First, reproduction of the original algorithm and its historical factor-level evidence, particularly the main factor-level empirical results table, Volatility-Managed Factor Alphas. Second, I apply the same strategy to the subsequent 2016–2025 sample and assess whether the historical benefits persist. Third, I investigate whether GARCH variance forecasts and exposure limits improve the allocation, and examine implementation costs.
+
+The first two experiments cover six U.S. equity factors. The extensions focus on Market and Momentum, with the cost analysis specifically for Market. The project scope concentrates on portfolio allocation and empirical performance rather than the paper’s broader multifactor and equilibrium analysis.
+
+## Slide 3 — Why adjust exposure to volatility? (1:30 | cumulative 3:00)
+
+To understand the original contribution, consider a one-period mean-variance investor. Let mu be the conditional expected excess return next month, V be its conditional variance, and gamma represent risk aversion. The investor chooses the weight that maximizes expected portfolio return minus a penalty for variance.
+
+*Point to the objective and solution.*
+
+The expected return is the weight times mu; its variance is the squared weight times V. Differentiating the objective *gives mu minus gamma times the weight times V* and setting this equal to zero yields the optimal unconstrained weight here *mu divided by the product of gamma and V*. The second derivative is negative, so this is a maximum.
+
+If expected returns rise proportionately with variance, the optimal allocation stays unchanged. Otherwise, when risk rises without sufficient compensation, the investor should reduce exposure. Short-horizon expected returns are difficult to estimate, whereas volatility tends to cluster and is more predictable. Moreira and Muir therefore approximate the numerator with a positive constant and use recent realized variance to estimate risk. Whether this rule adds value depends on the conditional risk-return relationship.
+
+## Slide 4 — Historical motivation: risk versus return (1:00 | cumulative 4:00)
+
+This is my approximate reconstruction of the original paper’s volatility sorts. I divide historical Market observations into five groups using preceding-month realized variance, then examine the following month’s returns. So each bin contains observations with similar past volatility, from left to right in increasing order of variance.
+
+*Move left to right across the three panels.*
+
+The left panel shows that average subsequent returns fluctuate across groups without a systematic increase. The middle panel shows that the subsequent standard deviation rises, especially in the highest-volatility group. On the right, the mean-to-variance ratio is considerably lower in the high-volatility group, although not perfectly monotonic.
+
+This supports the economic motivation where greater risk is not necessarily accompanied by proportionately higher returns. The figure uses FIZ data through December 2015 and reconstructs selected panels of the original figure.
+
+## Slide 5 — The original volatility-management rule (2:00 | cumulative 6:00)
+
+The original algorithm has three steps: estimate variance, determine exposure, and normalize the managed return series.
+
+First, for each factor, calculate the average daily return within month t, subtract it from each daily observation, and sum the squared deviations. This is realized variance, RV. The paper expresses the estimator using 22 observations; I use the actual daily count in each calendar month. I did not divide by the number of days minus one, because the objective is an aggregate monthly variance proxy rather than the variance of a single daily return.
+
+*middle*
+
+Then at month-end, set the exposure to a constant divided by that month's realized variance. The managed return is this exposure multiplied by the next month's official factor excess return. If variance doubles, exposure is halved. This is inverse-variance weighting. Importantly, the signal is calculated before the return it is applied to.
+
+*bottom*
+
+For replication, I normalize the strategy so that its historical standard deviation equals that of the unmanaged factor. *I first calculate unnormalized managed returns, then divide the unmanaged standard deviation by the unnormalized standard deviation.* This ratio is the constant c.
+
+*Equal historical volatility makes the return comparison meaningful, but the normalization uses the full historical sample retrospectively. For the subsequent-sample experiment, I instead freeze the constant using earlier data. The distinction matters for actual exposures and costs, although a positive constant does not change the frictionless Sharpe ratio.*
+
+## Slide 6 — Experiment 1: data and spanning regressions (1:00 | cumulative 7:00)
+
+The original paper investigates this question across ten financial factors, with historical observations dating as far back as 1926.
+
+For our replication, I focus on six widely studied U.S. equity factors obtained from the Kenneth French Data Library. These represent different sources of equity returns, including market exposure, size, value, momentum, profitability, and corporate investment characteristics.
+
+To evaluate the benefits of volatility management, the authors employ what is known as a spanning regression, with two specifications presented in Table I of their paper.
+
+The first specification, Panel A, regresses the volatility-managed factor return on its original unmanaged counterpart. Beta captures the strategy's systematic exposure to the original factor, while alpha measures the additional average return that cannot be explained by maintaining a constant exposure to that factor.
+
+A statistically significant positive alpha therefore suggests that volatility timing adds an incremental investment opportunity.
+
+The second specification, Panel B, extends this analysis by controlling for the Fama–French three factors, examining whether the additional returns remain after accounting for broader systematic risk exposures.
+
+## Slide 7 — Historical replication: Table I (1:45 | cumulative 8:45)
+
+This is the main historical replication. The table compares annualized alphas from the paper with my estimates in Panels A and B.
+
+*Point to Market and Momentum.*
+
+Market alpha is approximately five percent per year in both versions, and Momentum is the strongest factor, around thirteen percent. Profitability also produces a meaningful positive alpha. Size has a negative estimate, while Investment is close to zero. Volatility management therefore does not work equally well across all factors.
+
+In my Panel A reconstruction, Market, Momentum and Profitability have significant positive alphas at the five-percent level. Value becomes significant after adding the controls in Panel B, while Size and Investment remain insignificant.
+
+So the numerical agreement with the paper is strong: all six Panel A signs match, and the largest alpha difference is less than half a percentage point annually. I also compare the actual monthly managed returns against the authors’ series; all six correlations exceed 0.99. This supports close agreement in the return paths, not just the regression coefficients.
+
+Overall, I recover the central historical results. The next question is whether the same rule works on different return observations.
+
+## Slide 8 — Experiment 2: subsequent-sample design (1:00 | cumulative 9:45)
+
+Having successfully replicated the historical results, I now investigate whether the benefits of volatility management remain valid in a more recent market environment.
+
+I retain the same six factors and the same allocation rule, but evaluate their performance over the subsequent ten-year period. I separate this experiment into two stages, addressing two different research questions.
+
+The first specification, B1, follows the original paper's normalization convention. We equalize the realized volatility of the managed and unmanaged portfolios over the evaluation period. This allows us to examine whether volatility timing still generates additional investment value at an equivalent level of risk.
+
+However, this approach requires knowledge of the entire evaluation sample, which would not be available to an investor in practice. Therefore, in B2, I freeze the scaling constant estimated from the historical sample and apply it throughout the subsequent period. This allows us to examine the returns, risk and exposure an investor would have experienced without using subsequent outcomes for calibration.
+
+Although the two specifications have identical standalone Sharpe ratios because they differ only by a positive scaling constant, they can produce very different portfolio exposures and realized risk.
+
+I therefore use B1 to evaluate the original economic findings and B2 to investigate practical implementation.
+
+## Slide 9 — Does the original strategy still work? (1:30 | cumulative 11:15)
+
+I first evaluate the original paper's equal-volatility normalization. The table compares the annualized excess returns of the managed and unmanaged portfolios at identical levels of realized volatility.
+
+Starting with Market, we observe a substantial reduction in excess return despite both portfolios assuming the same level of realized risk. Momentum is the only factor that experiences an improvement. Profitability remains relatively unchanged, while Size (SMB), Value (HML) and Investment (CMA) experience further deterioration in their already negative returns.
+
+The left figure reinforces the same finding. The sharpe ratios of B1 and B2 are identical as expected. Five of the six factors exhibit weaker standalone risk-adjusted performance under volatility management.
+
+Since the portfolios are normalized to the same volatility, these differences reflect the realized effectiveness of volatility timing rather than differences in their overall risk scale.
+
+However, standalone Sharpe ratios do not fully capture the original paper's empirical argument. Moreira and Muir primarily examine whether volatility management introduces additional investment opportunities beyond static factor exposure. To investigate whether that original finding persists, I next revisit the spanning regressions.
+
+## Slide 10 — Statistical evidence: weaker, not decisive (1:30 | cumulative 12:45)
+
+I now compare the historical spanning alphas from Experiment 1 with the subsequent-sample alphas under B1. Both experiments follow the same equal-volatility normalization convention, making their alpha estimates more comparable.
+
+*Point to the first two numerical columns.*
+
+We observe that the estimated alphas decline across all six factors. The reduction is particularly pronounced for Momentum, while Value and Investment move from positive to negative alpha. *To assess statistical significance* I use HAC standard errors to account for heteroskedasticity and serial dependence. None of the six subsequent-sample alphas is statistically significant.
+
+*Point to the last two columns.*
+
+I also examine the uncertainty surrounding the Sharpe ratio differences using a paired block bootstrap. Every confidence interval contains zero, indicating that none of the observed Sharpe differences is statistically significant.
+
+Taken together, the subsequent sample provides substantially weaker evidence of the original investment benefits, although this does not establish a statistically significant deterioration between the two historical periods. So far, this analysis has relied on retrospective equal-risk normalization. I now move to B2 to examine what happens when an investor applies the strategy using a scaling constant calibrated entirely before the evaluation period.
+
+## Slide 11 — Practical limitation: risk can rise after quiet months (1:30 | cumulative 14:15)
+
+I now move from the retrospective economic comparison to B2, where the normalization constant is fixed using the historical sample.
+
+The first question is whether a historically calibrated strategy continues to deliver its intended level of risk. Market and Momentum illustrate two contrasting outcomes.
+
+For Market, the strategy generates lower excess returns while realized volatility increases slightly. For Momentum, realized volatility falls substantially while the excess return improves.
+
+These results demonstrate that historical equal-volatility calibration does not guarantee equivalent risk-taking in a subsequent market environment.
+
+*Point to the exposure plot.*
+
+More importantly, the Market strategy can generate extremely large positions during periods of low estimated variance. Exposure reaches more than four times the underlying factor allocation and exceeds one and a half times exposure in more than one-fifth of the months.
+
+The derivative illustrates the underlying mathematical problem. As estimated variance approaches zero, the portfolio weight becomes increasingly sensitive to estimation errors. *From an institutional perspective, this introduces potential funding, collateral, liquidity and rebalancing risks.* A sudden market shock following a quiet period can therefore produce a substantial loss before the strategy has an opportunity to reduce exposure.
+
+These practical limitations motivate Experiment 3, where I investigate whether improved variance forecasts and explicit exposure constraints can address some of these weaknesses.
+
+## Slide 12 — Experiment 3: forecast conditional variance (2:00 | cumulative 16:15)
+
+The first modification replaces lagged realized variance with an explicit forecast of next month's conditional variance. I use daily Gaussian GARCH(1,1), which most of you should be very familiar with, so I'm not explaining the math in detail.
+
+*Point to the variance recursion.*
+
+*Daily returns consist of a constant mean and an innovation with time-varying variance h. In the GARCH equation, omega provides a variance intercept, alpha measures the impact of the previous squared shock, and beta captures persistence through the previous conditional variance.* Large shocks increase the risk estimate, and persistence allows that effect to carry forward across calendar months.
+
+The one-step forecast follows directly from the recursion. For longer horizons, future squared innovations are replaced by their conditional expected variances. If alpha plus beta is below one, the forecasts mean-revert toward the long-run variance, omega divided by one minus alpha minus beta.
+
+*Point to the second equation.*
+
+At each month-end, I fit the model using the last 1,260 daily observations, approximately five years. I forecast the next 21 trading sessions and sum their conditional variances to obtain a monthly variance proxy. The allocation is still inverse variance; only the denominator changes.
+
+I compare forecast accuracy against lagged realized variance and an AR(1) model of log realized variance. To align the horizon, I scale the observed monthly RV by 21 divided by the actual number of daily observations. This approximates a fixed 21-session target rather than exact calendar-month variance.
+
+I require numerical convergence and persistence below one. All 120 Market forecasts pass, but seven Momentum fits reach the unit-persistence boundary. This leaves 113 matched months.
+
+## Slide 13 — Does GARCH forecast risk better? (1:15 | cumulative 17:30)
+
+First, I ask whether GARCH actually forecasts risk better.
+
+*Point to the loss formula and bold table row.*
+
+QLIKE (Quasi-Likelihood Loss) is a statistical loss metric commonly used to evaluate the accuracy of volatility forecasts. In our study, it measures the discrepancy between realized variance and forecast variance based on their ratio. *We compute QLIKE for each forecasting period and average the losses across the evaluation sample to compare competing volatility forecasting models.* A lower average QLIKE indicates better forecasting performance *, with the individual loss minimized when the forecast variance equals the realized variance.*
+
+Across both Market and Momentum, GARCH achieves the lowest QLIKE among the three forecasting methods, outperforming both lagged realized variance and the AR(1) benchmark in terms of point estimates. To determine whether the improvement over the original lagged variance estimator is statistically meaningful, I construct paired bootstrap confidence intervals for the difference in QLIKE. Both intervals lie entirely below zero, providing statistically significant evidence that GARCH improves variance forecasting relative to lagged realized variance.
+
+As a supplementary robustness check, mean squared error also improves, although these improvements are not statistically significant.
+
+However, more accurate variance forecasts do not necessarily guarantee better investment performance. The next step is therefore to incorporate these forecasts into the portfolio allocation framework and evaluate their economic benefits.
+
+## Slide 14 — Five portfolio strategies: controlled comparison (1:15 | cumulative 18:45)
+
+I consider two methodological modifications. The first replaces lagged realized variance with the GARCH conditional variance forecast.
+
+*Walk down the table.*
+
+The second addresses the extreme portfolio exposures identified in Experiment 2, where the Market allocation reached more than four times its unmanaged exposure.
+
+Following the leverage-constrained specification in the original paper, I introduce a 1.5-times exposure cap. This allows moderate leverage while preventing excessively large positions during periods of low estimated variance. The threshold is motivated by the literature rather than optimized over our evaluation sample.
+
+So M0 and M1 serve as our original benchmarks. M2 introduces the exposure constraint, M3 introduces GARCH forecasting, and M4 combines both modifications.
+
+This experimental design allows us to isolate the individual effects of improved variance forecasting and exposure control, as well as assess their combined effectiveness. *To ensure a fair comparison, both variance-based strategies are calibrated over the same historical period, targeting the same unmanaged volatility. The scaling constants remain fixed, and no additional normalization is performed after imposing the caps. All five strategies are then evaluated over identical available months within each factor.*
+
+## Slide 15 — Do the modifications improve investment performance? (2:00 | cumulative 20:45)
+
+This table reports the economic results for Market. We should consider return, volatility, Sharpe and maximum exposure together.
+
+*Point to M0 and M1.*
+
+The original RV strategy M1 has lower return, higher volatility and lower Sharpe than the unmanaged benchmark. Its maximum weight is now 4.89 because the scaling constant is recalibrated over the common historical sample to ensure a consistent comparison with GARCH.
+
+*Point to M2, M3 and M4.*
+
+Adding a cap in M2 substantially reduces volatility and improves Sharpe relative to uncapped RV, at the cost of some excess return. GARCH in M3 reduces maximum exposure to about 1.65 even without a cap, and its Sharpe nearly recovers to the unmanaged benchmark.
+
+Combining the modifications in M4 produces the highest observed gross Sharpe of the five Market strategies, about 0.85. Its volatility is around 11 percent rather than almost 16 percent for unmanaged Market, but its excess return is also lower. The desirability of that trade-off depends on the investor's risk tolerance.
+
+*Point to the intervals.*
+
+So the statistical evidence is less convincing. The Sharpe improvement from substituting GARCH for RV is uncertain, and M4’s advantage over unmanaged Market is only about 0.02. Both intervals contain zero. For Momentum, the GARCH improvement is much smaller and the cap has little effect because exposure is already moderate on the matched months.
+
+The key conclusion is that better forecasts and wight caps improve selected risk characteristics, but do not establish superior economic performance or an optimal model. We also need to consider implementation costs.
+
+## Slide 16 — Implementation costs and further developments (1:30 | cumulative 22:15)
+
+From an institutional investment perspective, dynamic allocation introduces additional trading and financing costs.
+
+*Point to the equation.*
+
+The first term represents the gross volatility-managed return. The second term captures trading costs, which are proportional to the absolute change in portfolio exposure. Whether we increase or decrease our allocation, rebalancing requires execution and therefore incurs costs. The third term captures financing costs. Whenever Market exposure exceeds one, we assume that the additional exposure requires financing at a spread above the risk-free rate.
+
+For this experiment, I assume a one-way trading charge of 10 basis points and an annual financing spread of 200 basis points. These are illustrative scenario assumptions rather than empirically estimated institutional costs.
+
+*Point to the future developments.*
+
+After incorporating these costs, the Sharpe ratios of both capped strategies decline. GARCH retains its relative advantage over the realized variance strategy, but its modest gross advantage over unmanaged Market no longer persists against the gross benchmark. It demonstrates that the economic benefits of volatility timing can be sensitive to implementation costs.
+
+Finally, potential further developments include more robust volatility models, variance floors to moderate extreme exposure, and more realistic execution cost modelling using security-level and point-in-time data.
+
+## Slide 17 — Conclusion (1:00 | cumulative 23:15)
+
+To conclude, I have implemented the original inverse-variance rule and closely reproduced the historical factor-level results, including the spanning alphas and managed return paths.
+
+Applying the same rule to 2016–2025 produces weaker and heterogeneous results. Neither spanning-alpha tests nor Sharpe comparisons establish reliable improvement. The critical assessment identifies excessive exposure, backward-looking risk estimates and implementation frictions as institutional concerns.
+
+The GARCH and cap extensions improve selected forecast losses and risk characteristics, but do not guarantee better investment performance. Further developments should address forecast failures, estimation uncertainty and actual trading constraints.
+
+Ultimately, volatility management is a transparent approach to dynamic risk allocation. Its economic value depends on the conditional risk-return relationship and the constraints faced by the investor.
+
+Thank you. I am happy to take questions.
+
+---
+
+# Appendix — speak only if relevant during questions
+
+## Slide 18 — Appendix: historical regression and endpoint (about 45–60 seconds)
+
+This table provides additional evidence on the regression reconstruction. In Panel A, the estimated betas are close to the published values for all six factors, not only the alphas. The R-squared values indicate that the managed series are only partly explained by the original factor exposures. Momentum, in particular, has a relatively low R-squared and a highly significant positive historical intercept. Market and Profitability also have significant intercepts under HC1; Value is marginal, while Size and Investment are not significant.
+
+The April endpoint arises from the natural data coverage and the explicit one-month lag. All six published observation counts match without selectively removing observations. Extending the endpoint to December adds eight months to every factor and leaves the qualitative findings similar. The precise original endpoint, actual daily-count convention and robust standard-error implementation remain sources of uncertainty. This is why I claim a close rather than exact historical replication.
+
+## Slide 19 — Appendix: Momentum extension (matched months) (about 45–60 seconds)
+
+Here are the detailed Momentum portfolio results. All five strategies are compared on the same 113 months because seven GARCH forecasts fail the stationarity screen. These omitted outcome months are July through December 2022 and March 2023. That is why the unmanaged Sharpe here is slightly negative, whereas it was slightly positive over the full 120-month sample in Experiment 2.
+
+The original RV weight never exceeds the 1.5 cap on these matched months, so M1 and M2 are identical. GARCH slightly increases both the observed Sharpe and realized volatility relative to RV; the Sharpe gain is only 0.009 and is not statistically established. The cap also has almost no effect on GARCH. This is useful evidence that the modifications do not have the same impact on every factor. Without a fallback, the missing forecasts prevent a complete continuous investment path, so I do not report GARCH drawdown or transaction costs across those gaps.
+
+## Slide 20 — Appendix: GARCH diagnostics and statistical inference (about 45–60 seconds)
+
+The diagnostics highlight two qualifications to the GARCH result. First, normality of the standardized residuals is rejected in every Market fit and in almost every Momentum fit. These are overlapping rolling estimation windows, so the rejection counts are descriptive rather than independent hypothesis tests. They suggest the Gaussian innovation assumption is imperfect and motivate heavy-tailed or asymmetric alternatives.
+
+Second, the forecast target is a fixed 21-session equivalent of demeaned monthly realized variance. It is not exact calendar-month conditional variance. The rolling model does not use future outcome data, although the source history itself is revised.
+
+The additional paired Sharpe comparisons reinforce the main conclusion. Capped GARCH versus capped RV for Market, and GARCH versus RV for Momentum, both have confidence intervals that contain zero. Lower forecast loss is evidence about risk prediction, not proof of superior portfolio returns.
+
+## Slide 21 — Appendix: references and computational support (about 30 seconds)
+
+The main reference is Moreira and Muir's 2017 paper. Cederburg and coauthors motivate testing whether volatility-managed portfolio performance persists outside the original empirical setting. The GARCH model follows Bollerslev, and the subsequent-sample regression inference uses the Newey-West HAC framework. The factor inputs come from Kenneth French's data library.
+
+The Python implementation, configurations, preserved raw inputs and saved replication, subsequent-sample and extension results are documented in the repository. The written report provides the corresponding numerical tables, methodology and sensitivity analyses. These materials support the findings presented here.
+
+---
+
+# Rehearsal and question preparation (not spoken)
+
+## Grading coverage
+
+| Coursework requirement | Where addressed |
+|---|---|
+| 1. Implement the algorithm | Slides 3–6: conditional mean-variance motivation, RV construction, lagged exposure, normalization and spanning regression |
+| 2. Replicate numerical evidence | Slides 4, 6–7 and 18: approximate volatility sorts, Table I Panels A/B, sample counts and author-series agreement |
+| 3. Run on different data and compare conclusions | Slides 8–10 and 17: 2016–2025, frozen calibration, Sharpe, HAC alpha and paired inference |
+| 4. Critically evaluate real-world application | Slides 3, 11, 15–16: assumptions, benefits, instability, leverage, liquidity, costs and feasibility |
+| 5. Suggest improvements and other applications | Slides 12–16, 19–20: tested GARCH and caps, forecast diagnostics, prospective fallback, alternative weighting, actual trading and multi-asset constraints |
+
+The presentation rubric also emphasizes understanding the original contribution, clear organization and financial context, effective visuals, delivery and responses to questions. Use the italic cues to guide the audience to the relevant equation or figure; do not read out every row. Pause briefly before the takeaway on each results slide. If running late, shorten the data-vintage discussion on slide 6, the explanation of bootstrapping on slide 10, and the forecast recursion on slide 12; do not cut the actual portfolio findings or the future developments on slides 15–17.
+
+## Likely questions and concise answers
+
+**Why inverse variance rather than inverse volatility?** The former is motivated by the conditional mean-variance optimum when expected excess return is approximately constant and positive. Inverse volatility instead seeks a more stable conditional volatility of the position and is less sensitive to small variance estimates. Neither is generally optimal for arbitrary time-varying expected returns.
+
+**Why not use the retrospective B1 scale as an investable rule?** It depends on outcomes during the test period. A positive constant does not affect gross standalone Sharpe, but it changes actual position sizes, return magnitudes and costs. B2 freezes calibration from earlier dates. Revised source history remains a limitation of both.
+
+**How can positive alpha coexist with a lower Sharpe?** Alpha measures the incremental payoff relative to a static factor exposure. Subtracting the fitted beta times the unmanaged factor gives an in-sample residualized position with mean alpha and zero covariance with the unmanaged factor. That can expand the frictionless investment opportunity set even when the managed series has a lower standalone Sharpe. It is not a guarantee of prospective improvement.
+
+**Why April 2015 rather than December?** It matches all six published Panel A sample counts under natural coverage and lagging, without ad hoc exclusions. It is an inference, not a documented original cutoff. The December sensitivity gives similar alphas.
+
+**Why FIZ versus CIZ?** FIZ is the preserved historical archive; CIZ provides the subsequent outcomes under updated data conventions. The distinction creates possible vintage effects, so the project cannot identify whether all differences reflect economic change. A same-vintage and point-in-time robustness study would strengthen the evidence.
+
+**Why 21 daily variance forecasts?** It approximates one trading month. Under the constant-mean GARCH framework with conditionally uncorrelated innovations, the conditional variance of the sum of future daily innovations is the sum of their expected conditional variances. The calendar-month demeaned RV scaled to 21 sessions is a proxy for that target, not an identity.
+
+**Why are the GARCH normality rejections important?** Heavy tails or asymmetry may affect forecast accuracy and risk assessment, especially around shocks. They motivate alternative innovation distributions or asymmetric variance dynamics; they do not by themselves establish that the existing variance forecasts are unusable.
+
+**Why seven missing Momentum observations?** The persistence condition fails. Comparing the same 113 months is fair for evaluating accepted forecasts, but it is conditional on availability rather than a continuously investable policy. An ex-ante fallback must be specified and tested on the full sample.
+
+**Why can better QLIKE fail to produce a better Sharpe?** Forecast loss rewards variance prediction, whereas portfolio performance depends on realized returns, the nonlinear exposure rule, calibration, constraints and costs. An improved variance forecast does not guarantee that the resulting weight is economically desirable.
+
+**Are the GARCH and cap extensions novel?** Alternative risk estimates and leverage restrictions already appear in the literature and in the original paper. The project contributes a controlled subsequent-sample evaluation, including forecast-loss inference and portfolio results; it does not claim to invent these methods.
+
+**Why no symmetric net benchmark?** The cost analysis is an illustrative incremental exposure and financing scenario for Market. The underlying portfolio's actual execution and maintenance costs are not available from factor return series. A complete implementation study should model costs consistently for all strategies, including the benchmark.
+
+**Does a nonsignificant result establish no benefit?** No. It means that the sample provides insufficient evidence against the zero-difference hypothesis under the chosen inference method. The uncertainty intervals admit both positive and negative effects.
