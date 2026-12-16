@@ -189,7 +189,7 @@ Annualized excess returns at identical realized volatility.
 
 ## Do the original alphas persist?
 
-| Factor | Historical alpha | B1 alpha | HAC $p$ | $\Delta SR$ | 95% CI |
+| Factor | Historical alpha | New-sample alpha | HAC $p$ | $\Delta SR$ | 95% CI |
 |---|---:|---:|---:|---:|---:|
 | Market | 4.95 | 1.66 | 0.731 | -0.230 | [-0.851, 0.515] |
 | SMB | -0.52 | -1.64 | 0.364 | -0.129 | [-0.487, 0.241] |
