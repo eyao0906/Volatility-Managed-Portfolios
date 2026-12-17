@@ -442,7 +442,7 @@ B2 applies the factor-specific normalization constants estimated from the histor
 | RMW | 7.61% | 2.60% | 0.342 | 1.17% | 0.232 | -5.0% |
 | CMA | 8.48% | 4.20% | 0.495 | -1.17% | -0.940 | -17.4% |
 
-: Frozen historical-normalization results for B2, January 2016–December 2025. DD = maximum drawdown calculated from compounded excess returns rather than a funded portfolio NAV.{#tbl-b2-calibration}
+: Frozen historical-normalization results for B2, January 2016–December 2025. DD = maximum drawdown calculated from compounded excess returns rather than a funded portfolio NAV. {#tbl-b2-calibration}
 
 \endgroup
 
