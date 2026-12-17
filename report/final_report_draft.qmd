@@ -23,23 +23,27 @@ format:
 
 # Abstract {.unnumbered}
 
-Volatility management adjusts portfolio exposure in response to changes in estimated risk. Moreira and Muir [@moreira2017] show that scaling factor returns by inverse prior-month realized variance generates substantial historical spanning alphas for several equity factors. This report examines whether that empirical result can be recovered, whether the benefits persist in a subsequent historical period, and whether modifications to the risk estimate and exposure rule improve the investment trade-off.
+Volatility management adjusts portfolio exposure in response to changes in estimated risk. @moreira2017 show that scaling factor returns by inverse prior-month realized variance generates substantial historical spanning alphas for several equity factors. This report examines whether that empirical result can be recovered, whether the benefits persist in a subsequent historical period, and whether modifications to the risk estimate and exposure rule improve the investment trade-off.
 
-The investigation reconstructs Table I of Moreira and Muir for six U.S. equity factors using daily and monthly Fama–French data. The same allocation rule is then evaluated over January 2016–December 2025, with normalization constants estimated from earlier observations. A separate extension compares realized-variance and rolling Gaussian GARCH(1,1) forecasts for Market and Momentum, together with a 1.5-times exposure cap. Forecast losses, portfolio performance, paired block-bootstrap intervals and illustrative implementation costs distinguish statistical forecasting gains from economic gains.
+The investigation reconstructs Table I of Moreira and Muir for six U.S. equity factors using daily and monthly Fama–French data. The same allocation rule is then evaluated over January 2016–December 2025 under retrospective equal-volatility normalization and frozen historical calibration. A separate extension compares realized-variance and rolling Gaussian GARCH(1,1) forecasts for Market and Momentum, together with a 1.5-times exposure cap. Forecast losses, portfolio performance, paired block-bootstrap intervals and illustrative implementation costs distinguish statistical forecasting gains from economic gains.
 
 The historical reconstruction closely matches the published alphas and author-provided managed returns. In the subsequent sample, five of the six managed factors have lower standalone Sharpe ratios, and neither the spanning regressions nor the paired Sharpe comparisons establish significant improvement. The Market strategy's exposure reaches 4.26 times its underlying factor allocation. GARCH improves selected variance forecast losses and moderates extreme exposures, but the resulting portfolio improvements are statistically inconclusive and sensitive to costs. The findings support volatility management as a transparent dynamic allocation framework while qualifying the persistence and practical significance of its historical performance.
 
 # Introduction
 
-Financial portfolios are commonly allocated using an assessment of expected return relative to risk. A fixed allocation leaves the investor exposed to changing market conditions even when the investment objective and risk tolerance remain unchanged. This is particularly relevant for institutional investors with leverage restrictions, liquidity requirements and risk budgets: the amount of risk borne by a given position can change substantially without a corresponding change in its expected return.
+Portfolio allocation involves balancing expected returns against risk. As market conditions change, fixed portfolio exposures may become inconsistent with investors' risk tolerance, particularly for institutions operating under risk budgets, leverage restrictions and liquidity requirements. Under a mean-variance framework, optimal exposure depends on conditional expected excess return relative to conditional variance. While short-horizon expected returns are difficult to estimate, volatility exhibits persistence and clustering [@engle1982; @bollerslev1986], motivating dynamic allocation based on estimated risk.
 
-Estimating the conditional expected return of an asset is difficult at short horizons. Conditional volatility, by contrast, exhibits persistence and clustering, motivating dynamic models of risk such as ARCH and GARCH [@engle1982; @bollerslev1986]. This difference suggests that portfolio allocation may be improved by adjusting exposure to estimated variance without attempting to forecast monthly returns directly. The question is whether the risk reduction obtained through such adjustments is sufficient to compensate for the investment opportunities forgone when exposure is reduced.
+In *Volatility-Managed Portfolios*, @moreira2017 investigate whether investors benefit from reducing exposure when conditional risk increases without a proportionate increase in expected returns. Their strategy scales monthly factor excess returns inversely with the preceding month's realized variance, using a normalization constant to equalize historical managed and unmanaged volatility. The authors document significant positive spanning alphas for several financial factors. While the Sharpe ratio measures standalone excess return per unit of volatility, spanning alpha measures incremental average return beyond static factor exposures, indicating a potential expansion of the investment opportunity set. The paper also examines multifactor allocation, alternative variance estimates, leverage constraints, transaction costs and broader asset-pricing implications.
 
-Moreira and Muir [@moreira2017] study this question through a simple volatility-management rule. Their strategy scales the subsequent monthly excess return of a factor by the inverse of its preceding month's realized variance. The paper reports positive spanning alphas for several established risk factors and relates the results to the conditional risk-return trade-off. The procedure is attractive because it requires only observed factor returns and a scalar risk estimate. However, an inverse-variance allocation can also become large following quiet months, and a favorable historical relationship between risk and return need not remain stable.
+However, historical investment benefits need not persist across market environments [@cederburg2020]. Inverse-variance allocation can also generate excessive exposures during low-volatility periods, introducing funding, liquidity and rebalancing risks. These concerns motivate three empirical experiments.
 
-The present study investigates three related questions. First, can the principal historical factor-level results be recovered using the available daily and monthly factor data? Second, does the same strategy retain its risk-adjusted performance benefits in the subsequent 2016–2025 period? Third, can replacing the simple variance proxy with a conditional variance forecast and imposing an exposure constraint improve the strategy's practical properties?
+First, the original algorithm is implemented to reconstruct Table I of @moreira2017 across six U.S. equity factors from the Kenneth French Data Library [@frenchlibrary]. Single-factor and multifactor spanning regressions, incorporating the three-factor framework of @fama1993 in the latter, are estimated and validated against published results and author-provided return series.
 
-The report deliberately concentrates on the six conventional equity factors in Table I and a limited Market and Momentum extension. It does not attempt to reconstruct the paper's complete multifactor efficient frontiers, international and other factor portfolios, recession regressions or structural asset-pricing models. This restriction allows the analysis to examine the original allocation mechanism, its numerical performance and its financial limitations under a common experimental design.
+Second, the strategy is evaluated over 2016–2025 using retrospective equal-volatility normalization and frozen historical calibration. Investment performance and exposure risks are examined using robust regression inference [@neweywest1987] and paired block-bootstrap confidence intervals.
+
+Third, rolling Gaussian GARCH(1,1) forecasts [@bollerslev1986] are introduced for Market and Momentum. A controlled comparison of five allocation strategies examines the effects of alternative variance forecasts and exposure constraints, supplemented by an illustrative implementation cost analysis for Market.
+
+By distinguishing statistical forecasting accuracy from economic investment performance and implementation feasibility, this report provides an independent assessment of the temporal robustness and institutional applicability of volatility management. The analysis concentrates on the original factor-level methodology rather than the paper's broader multifactor and equilibrium asset-pricing analysis.
 
 # Volatility management and the Moreira–Muir contribution
 
@@ -61,17 +65,45 @@ $$
 w_t^*=\frac{\mu_t}{\gamma V_t}.
 $$
 
-A constant exposure is optimal under this one-period objective only if the conditional mean-to-variance ratio remains constant. If variance increases without a proportionate increase in expected return, the optimal allocation falls. Conversely, when risk is low and expected returns remain positive, the investor may prefer greater exposure. The sign and magnitude of the conditional mean still matter; inverse variance alone is not a generally optimal allocation when expected returns change substantially or become negative.
+The inverse-variance rule follows from two approximations to the theoretical optimum. First, the conditional expected excess return is approximated by a positive constant, avoiding the estimation of a noisy short-horizon return forecast. Second, preceding-month realized variance is used as a proxy for future conditional variance, relying on the persistence of financial volatility. Under constant risk aversion, these approximations yield an allocation proportional to inverse realized variance.
 
-The practical difficulty is that neither $\mu_t$ nor $V_t$ is directly observable. Moreira and Muir approximate the conditional allocation using a positive constant divided by a recent realized-variance measure. This removes the need to fit a separate short-horizon return forecasting model, while retaining a response to time variation in risk.
+$$
+\underbrace{w_t^*=\frac{\mu_t}{\gamma V_t}}
+_{\text{Theoretical optimum}}
+\quad\longrightarrow\quad
+\underbrace{w_t^{RV}=\frac{c_R}{RV_t}}
+_{\text{Empirical strategy}}
+$$
+
+A constant exposure is optimal under this one-period objective only if the conditional mean-to-variance ratio remains constant. If variance increases without a proportionate increase in expected return, the optimal allocation falls. Conversely, when risk is low and expected returns remain positive, the investor may prefer greater exposure. The sign and magnitude of the conditional mean still matter; inverse variance alone is not a generally optimal allocation when expected returns change substantially or become negative.
 
 ## The original empirical contribution
 
-Moreira and Muir [@moreira2017] evaluate volatility-managed versions of the market and several long-short factor portfolios. Their central factor-level evidence is a spanning regression of the managed factor on its unmanaged counterpart. A positive intercept suggests that the dynamic allocation adds an investment opportunity not captured by a constant exposure to that factor. The paper further studies multifactor opportunity sets, costs, leverage restrictions, alternative risk measures and broader asset-pricing implications.
+@moreira2017 evaluate volatility-managed versions of the market and several long-short factor portfolios. Their central factor-level evidence is a spanning regression of the managed return on its unmanaged counterpart:
 
-The distinction between an improved standalone Sharpe ratio and an expansion of the investment opportunity set is important. A managed portfolio can have lower standalone Sharpe while still possessing a positive spanning alpha. Conversely, a positive historical intercept is not a guarantee that an investor can identify and exploit it prospectively. Cederburg et al. [@cederburg2020] examine the performance of volatility-managed portfolios outside the original empirical setting and provide motivation for testing the stability of these benefits in new samples.
+$$
+f_{t+1}^{VM}=\alpha+\beta f_{t+1}+\epsilon_{t+1}.
+$$
 
-The present study retains the factor-level strategy and spanning regressions at the center of the original contribution. The subsequent-sample comparison and the practical extensions are designed to assess whether the reported properties persist, rather than to replicate the full theoretical or multifactor analysis.
+The intercept measures average excess return beyond static factor exposure. To explain why volatility timing can generate alpha, the authors derive the following identity in their continuous-time framework (Equation 8):
+
+$$
+\alpha_{\mathrm{ct}}=-\frac{c}{\mathbb E[v_t]}
+\operatorname{Cov}\!\left(\frac{\mu_t^{\mathrm{ct}}}{v_t},v_t\right),
+$$
+
+where $\mu_t^{\mathrm{ct}}$ and $v_t$ denote the instantaneous expected excess-return and variance rates, respectively, and $c>0$ is the normalization constant. Positive alpha arises when the conditional mean-to-variance ratio is negatively associated with variance. If expected returns are proportional to variance, this ratio is constant and alpha is zero. The identity motivates the economic hypothesis but is not an exact formula for the monthly lagged-variance strategy implemented here.
+
+The economic significance of alpha follows from the residualized position $q_{t+1}=f_{t+1}^{VM}-\beta f_{t+1}=\alpha+\epsilon_{t+1}$. Under the population regression, this position has mean $\alpha$, zero covariance with the unmanaged factor and Sharpe ratio $\alpha/\sigma_\epsilon$, known as the appraisal ratio. For $\sigma_\epsilon>0$, the maximum attainable Sharpe ratio from combining the two portfolios satisfies
+
+$$
+SR_{\mathrm{new}}^2=SR_{\mathrm{old}}^2+
+\left(\frac{\alpha}{\sigma_\epsilon}\right)^2,
+$$
+
+under frictionless, unrestricted mean-variance allocation, with all quantities expressed in consistent time units. Thus, a positive spanning alpha can indicate additional investment opportunities even when the managed portfolio has a lower standalone Sharpe ratio. The interpretation depends on the benchmark factors and does not guarantee prospective gains.
+
+The original paper also examines multifactor opportunity sets, alternative forecasts, leverage constraints, costs and asset-pricing implications. Motivated by the subsequent-sample evidence of @cederburg2020, this report concentrates on the original factor-level strategy, its temporal robustness and practical extensions rather than the full equilibrium analysis.
 
 # Portfolio construction and experimental design
 
@@ -84,7 +116,7 @@ $$
 RV_t=\sum_{d=1}^{n_t}(r_{t,d}-\bar r_t)^2.
 $$
 
-The paper expresses this sum using 22 daily observations. Our implementation substitutes the actual number $n_t$ of available daily observations in each calendar month. The outer sum is not divided by $n_t-1$, because it is an aggregate monthly variance proxy rather than the sample variance of one daily observation. No missing return is imputed. Months with fewer than two valid daily observations cannot supply the estimator.
+The paper expresses this sum using 22 daily observations. Our implementation substitutes the actual number $n_t$ of available daily observations in each calendar month. The outer sum is not divided by $n_t-1$, because it is an aggregate monthly variance proxy rather than the sample variance of one daily observation. No missing return is imputed. Months with fewer than two valid daily observations cannot supply the estimator. Summing daily return variation approximates aggregate monthly variance when daily return innovations are approximately uncorrelated; its usefulness as a forecast relies on volatility persistence.
 
 At the end of month $t$, the variance proxy determines the exposure held during month $t+1$:
 
@@ -101,19 +133,50 @@ $$
 c_R=\frac{s(f_{t+1})}{s(f_{t+1}/RV_t)},
 $$
 
-where $s(\cdot)$ denotes sample standard deviation over the same valid outcome months. This makes the historical managed and unmanaged standard deviations equal and facilitates interpretation of their return and regression coefficients. It is a retrospective normalization and is not a trading parameter known before the historical sample.
+where $s(\cdot)$ denotes sample standard deviation over the same valid outcome months. Since $c_R>0$, the condition $s(f^{VM})=c_Rs(f/RV)=s(f)$ gives the ratio above. This equal-volatility convention facilitates economic comparison rather than imposing an optimal risk level. It is retrospective and does not guarantee equal future volatility.
 
 A positive fixed scalar does not change the standalone frictionless Sharpe ratio: $SR(cX)=SR(X)$ for $c>0$. It also leaves the spanning alpha's $t$-statistic unchanged when the same regression is simply rescaled. Its importance for implementation lies instead in the return magnitude, risk, exposure, constraints and costs.
 
 ## Spanning regressions and performance measures
 
-Following the paper's Table I Panel A, the historical comparison estimates
+Table I of @moreira2017 uses two spanning regression specifications to assess whether volatility management adds investment value beyond static factor exposure. For each factor $i$, both panels use the same managed return $f_{i,t+1}^{VM}$ as the dependent variable, but differ in the benchmark factors.
+
+**Panel A: Single-factor regression.** The managed factor is regressed on its own unmanaged return:
 
 $$
-f_{t+1}^{VM}=a+b f_{t+1}+e_{t+1}.
+f_{i,t+1}^{VM}=\alpha_{A,i}+\beta_{A,i}f_{i,t+1}+\epsilon_{A,i,t+1}.
 $$
 
-Panel B also controls for the remaining Fama–French three-factor returns, without duplicating the focal factor when it is already one of those controls. For Momentum, Profitability and Investment this means including the focal return together with Market, Size and Value. The intercept $a$ measures the average managed return unexplained by the static factor exposures in the specified regression. The reported annualized alpha in percentage points is $1200\hat a$ for monthly decimal returns. Historical standard errors use HC1 heteroskedasticity adjustment; the paper does not identify its precise robust covariance implementation in the available text.
+The slope measures static factor exposure, and the intercept measures the average return unexplained by that exposure. For Momentum, for example, Panel A uses only the unmanaged Momentum return as a regressor.
+
+**Panel B: Multifactor regression.** The benchmark is expanded to include the Fama–French three factors (Market, Size and Value) in addition to the original factor [@fama1993]:
+
+$$
+f_{i,t+1}^{VM}=\alpha_{B,i}+\beta_{B,i}f_{i,t+1}
++\boldsymbol\delta_i^\top\mathbf F_{-i,t+1}+\epsilon_{B,i,t+1},
+$$
+
+where $\mathbf F_{-i,t+1}$ contains the three-factor controls excluding factor $i$ if it is already one of them. For Momentum, the specification is
+
+$$
+\begin{aligned}
+f_{\mathrm{Mom},t+1}^{VM}={}&\alpha_{B,\mathrm{Mom}}
++\beta_{\mathrm{Mom}}\mathrm{Mom}_{t+1}
++\beta_{\mathrm{Mkt}}\mathrm{MktRF}_{t+1}\\
+&+\beta_{\mathrm{SMB}}\mathrm{SMB}_{t+1}
++\beta_{\mathrm{HML}}\mathrm{HML}_{t+1}+\epsilon_{B,\mathrm{Mom},t+1}.
+\end{aligned}
+$$
+
+For Market, SMB and HML, Panel B therefore uses all three unmanaged Fama–French factors; for Momentum, RMW and CMA it uses four regressors. A significant positive Panel B alpha indicates that the incremental return survives these broader controls. Both panels are contemporaneous return-attribution regressions, estimated by OLS, rather than return-forecasting models. The reported annualized alpha in percentage points is $1200\hat\alpha$ for monthly decimal returns.
+
+For each intercept, we test $H_0:\alpha=0$ against $H_1:\alpha\ne0$ using
+
+$$
+t_\alpha=\frac{\hat\alpha}{\widehat{SE}_{\mathrm{HC1/HAC}}(\hat\alpha)}.
+$$
+
+Historical replication uses HC1 standard errors, which account for potential heteroskedasticity with a degrees-of-freedom adjustment. The subsequent-sample regressions use Newey–West heteroskedasticity and autocorrelation consistent (HAC) standard errors with three calendar-month lags [@neweywest1987] to accommodate potential serial dependence as well. Neither method changes the OLS estimates; the adjusted standard errors determine the test statistics and corresponding two-sided $p$-values. The HAC implementation uses the asymptotic normal reference distribution. A $p$-value below 0.05 rejects zero alpha at the 5% level. HC1 is a replication convention, since the paper does not specify its exact heteroskedasticity-robust covariance estimator.
 
 The standalone annualized arithmetic excess return, volatility and Sharpe ratio of a monthly excess-return series $x_t$ are
 
@@ -123,29 +186,41 @@ $$
 \widehat{SR}=\sqrt{12}\frac{\bar x}{s(x)}.
 $$
 
-These conventional annualizations are descriptive, rather than estimates of a serial-correlation-adjusted annual horizon Sharpe. The spanning intercept and standalone Sharpe answer different questions. In the one-factor regression, a residualized position $f^{VM}-b f$ has mean $a$ and zero covariance with the unmanaged factor in sample. In an unrestricted frictionless mean-variance setting this illustrates why a managed factor can expand the opportunity set even if its standalone Sharpe is lower. We test the intercept and standalone Sharpe separately, without estimating a prospective combined efficient portfolio.
+These conventional annualizations are descriptive rather than serial-correlation-adjusted annual-horizon estimates. As explained in Section 2.2, standalone Sharpe and spanning alpha answer different investment questions. We test both without estimating a prospective combined efficient portfolio.
 
-For a subsequent sample, heteroskedasticity and autocorrelation consistent (HAC) standard errors use three calendar-month lags [@neweywest1987]. The paired circular moving-block bootstrap resamples six-month blocks of the two return series jointly, using 1,000 replications and a fixed seed. Pairing retains contemporaneous dependence between managed and unmanaged returns. The reported percentile intervals describe uncertainty in the Sharpe difference; an interval containing zero does not prove equivalence. The estimates are conditional on the selected model specifications and the historical data.
+To assess uncertainty in Sharpe differences, a paired circular moving-block bootstrap jointly resamples six-month blocks of the two return series with replacement, wrapping around the sample endpoints when needed. Pairing preserves contemporaneous dependence, while consecutive blocks retain some temporal dependence. Each of the 1,000 replications (using a fixed seed) recalculates $\Delta SR^{*(b)}=SR_A^{*(b)}-SR_B^{*(b)}$. The 95% percentile confidence interval is
+
+$$
+\left[Q_{0.025}(\Delta SR^*),\ Q_{0.975}(\Delta SR^*)\right],
+$$
+
+where $Q_p$ denotes the empirical bootstrap quantile. Section 7 applies the same procedure to differences in average forecast losses. An interval containing zero indicates insufficient evidence of a difference, not equivalence. Inference is conditional on the constructed return series or forecast losses; models are not refitted within each bootstrap replication.
 
 ## Data sources and factor definitions
 
 Daily and monthly U.S. research factor returns are obtained from the Kenneth R. French Data Library [@frenchlibrary]. Market (Mkt-RF), Size (SMB) and Value (HML) come from the three-factor files; Profitability (RMW) and Investment (CMA) come from the five-factor files; Momentum (Mom) comes from the separate momentum series. The three-factor SMB definition is retained throughout. Mkt-RF is a market excess return; the other five series are long-short factor returns. Source percentage-point returns are divided by 100 once, and the official monthly observations are retained rather than replaced by compounded daily factor returns.
 
-The historical reconstruction uses the December 2024 FIZ archive. The subsequent-sample and extension calculations use the current CIZ-based data vintage, which reconstructs historical observations under updated CRSP conventions. Daily and monthly source files are kept separate, as are the two vintages. Consequently, the later evaluation is pseudo-out-of-sample: the outcome dates are beyond the historical calibration window, but the exact data available to an investor at each historical decision date are not reconstructed.
+The historical reconstruction uses the December 2024 FIZ archive. The subsequent-sample and extension calculations use the current CIZ-based data vintage. The outcome dates extend beyond the historical calibration window, but the exact data available at each historical decision date are not reconstructed. Consequently, the historically calibrated specifications are evaluated on a pseudo-out-of-sample basis.
 
-| Factor/source | Historical monthly first–last | Historical monthly N | Current monthly first–last | Current monthly N |
+\begingroup
+\fontsize{8pt}{10pt}\selectfont
+\setlength{\tabcolsep}{3pt}
+
+| Factor/source | Historical monthly | Historical monthly N | Current monthly | Current monthly N |
 |---|---|---:|---|---:|
-| Mkt-RF, SMB, HML | 1926-07–2024-12 | 1,182 | 1926-07–2026-09 | 1,203 |
-| Momentum | 1927-01–2024-12 | 1,176 | 1927-01–2026-09 | 1,197 |
-| RMW, CMA | 1963-07–2024-12 | 738 | 1963-07–2026-09 | 759 |
+| Mkt-RF, SMB, HML | 1926/07–2024/12 | 1,182 | 1926/07–2026/09 | 1,203 |
+| Momentum | 1927/01–2024/12 | 1,176 | 1927/01–2026/09 | 1,197 |
+| RMW, CMA | 1963/07–2024/12 | 738 | 1963/07–2026/09 | 759 |
 
-: Monthly coverage of the stored factor datasets. {#tbl-coverage}
+: Monthly factor datasets. {#tbl-coverage}
 
-Factor inception dates explain missing observations at the beginning of the combined dataset. The validation summaries report no internal monthly gaps within each factor's observed history. Daily weekday gaps are not automatically interpreted as missing trading sessions because no authoritative exchange calendar is included. Comparisons between compounded daily and official monthly returns serve as diagnostics only, since the daily and monthly factor portfolios need not coincide exactly.
+\endgroup
+
+Factor inception dates explain missing observations at the beginning of the combined dataset. The validation summaries report no internal monthly gaps within each factor's observed history. Daily weekday gaps are not automatically interpreted as missing trading sessions because no authoritative exchange calendar is included.
 
 ## Historical and subsequent samples
 
-The three empirical experiments are summarized in @tbl-design. All experiments use monthly outcomes. Their purposes differ: the first attempts a historical reconstruction, the second evaluates the original rule on different observations, and the third changes selected components of the rule while keeping the comparison period fixed.
+The three empirical experiments are summarized in @tbl-design. The first reconstructs the original historical results, the second examines their robustness in a subsequent sample, and the third investigates targeted modifications to the original allocation rule. All experiments use monthly portfolio outcomes.
 
 | Experiment | Outcome period | Factors | Main comparison |
 |---|---|---|---|
@@ -153,9 +228,50 @@ The three empirical experiments are summarized in @tbl-design. All experiments u
 | Temporal robustness | Jan. 2016–Dec. 2025 | Same six factors | Unmanaged versus inverse RV |
 | Practical extensions | Jan. 2016–Dec. 2025 | Market and Momentum | RV versus GARCH; with and without a cap |
 
-: Experimental design. Historical factor inception dates differ, and April 2015 is an inferred endpoint. {#tbl-design}
+: Experimental design {#tbl-design}
 
-For the second experiment, we distinguish retrospective test-period normalization (B1) from historical frozen normalization (B2). B1 chooses $c_R$ from the test outcomes and is included only as an equal-realized-volatility comparison. B2 freezes the constant calculated from the historical FIZ sample through April 2015 and applies it to the current-vintage test returns and preceding-month variance estimates. B2 is the main subsequent-sample specification for exposure and return analysis. Its normalization uses no test-period return observations, although the underlying historical source is a later data vintage.
+The second experiment evaluates the original volatility-management rule over 2016–2025 under two normalization specifications. Both retain the same inverse-realized-variance allocation mechanism,
+
+$$
+w_t^{(B_k)}=\frac{c_R^{(B_k)}}{RV_t},
+\qquad
+f_{t+1}^{(B_k)}=w_t^{(B_k)}f_{t+1},
+\qquad k\in\{1,2\},
+$$
+
+but differ in the sample used to determine the normalization constant.
+
+**B1: Retrospective equal-volatility normalization.** Following the normalization convention of @moreira2017, the constant is estimated using the subsequent-sample outcomes:
+
+$$
+c_R^{(B1)}
+=
+\frac{s_{\mathrm{test}}(f_{t+1})}
+{s_{\mathrm{test}}(f_{t+1}/RV_t)}.
+$$
+
+This ensures that the managed and unmanaged portfolios have identical realized volatility over 2016–2025, allowing their investment performance to be compared at equivalent levels of risk. B1 serves as an economic benchmark rather than a prospectively implementable strategy, since its normalization requires knowledge of the evaluation-period returns.
+
+**B2: Frozen historical normalization.** The normalization constant is instead estimated from the historical FIZ sample through April 2015:
+
+$$
+c_R^{(B2)}
+=
+\frac{s_{\mathrm{hist}}(f_{t+1})}
+{s_{\mathrm{hist}}(f_{t+1}/RV_t)}.
+$$
+
+This constant remains fixed throughout the subsequent evaluation period. Unlike B1, B2 does not impose equal realized volatility during 2016–2025. Its purpose is to assess whether historical risk calibration remains effective in a different market environment and to examine the resulting portfolio exposures and practical implementation risks. Although no evaluation-period returns enter its normalization, B2 remains a pseudo-out-of-sample experiment because the data vintages do not reconstruct the information available at each historical decision date.
+
+Since B1 and B2 differ only by a positive constant,
+
+$$
+f_{t+1}^{(B2)}
+=
+\frac{c_R^{(B2)}}{c_R^{(B1)}}f_{t+1}^{(B1)},
+$$
+
+they produce identical frictionless standalone Sharpe ratios and spanning-alpha test statistics. However, their realized returns, volatility, alpha magnitudes and portfolio exposures may differ substantially. B1 therefore evaluates the economic benefit of volatility timing at equal realized risk, while B2 examines the practical effectiveness of implementing the strategy using historical calibration.
 
 # Historical numerical replication
 
@@ -163,7 +279,7 @@ For the second experiment, we distinguish retrospective test-period normalizatio
 
 The original Table I sample is reported by year through 2015. Using the natural daily and monthly coverage, the exact published observation counts arise when the final monthly outcome is April 2015. Extending the sample through December adds eight observations to each factor.
 
-| Factor | Published N | Natural N through Apr 2015 | Natural N through Dec 2015 |
+| Factor | Published N | N through Apr 2015 | N through Dec 2015 |
 |---|---:|---:|---:|
 | Mkt-RF | 1,065 | 1,065 | 1,073 |
 | SMB | 1,065 | 1,065 | 1,073 |
@@ -176,8 +292,11 @@ The original Table I sample is reported by year through 2015. Using the natural 
 
 The identical count difference across all six series supports April as an effective endpoint, but the available text does not document the month explicitly. Another common sample exclusion could also account for these counts. We retain April as the primary count-supported reconstruction and December as an endpoint sensitivity, without removing individual observations to match coefficient estimates. The original paper's exact data vintage is unavailable from the preserved files, so a close rather than exact numerical match is the relevant expectation.
 
-## Table I results
+## Historical replication: Volatility-Managed Factor Alphas
 
+\begingroup
+\fontsize{8pt}{10pt}\selectfont
+\setlength{\tabcolsep}{3pt}
 | Factor | Published Panel A alpha (%) | Reconstructed Panel A (%) | Published Panel B (%) | Reconstructed Panel B (%) | N |
 |---|---:|---:|---:|---:|---:|
 | Mkt-RF | 4.86 | 4.953 | 5.45 | 5.638 | 1,065 |
@@ -189,35 +308,42 @@ The identical count difference across all six series supports April as an effect
 
 : Published and reconstructed annualized spanning alphas (percent per year), Table I Panels A and B. {#tbl-replication}
 
+\endgroup
+
 The main historical results are recovered in @tbl-replication. In Panel A, Market has an annualized alpha of 4.95%, close to the published 4.86%, while Momentum has the largest alpha at 12.96%, compared with 12.51%. Profitability also has a substantial positive intercept. Size remains negative, and Investment remains near zero. All six Panel A signs match, and the largest absolute difference is approximately 0.45 percentage points per year.
 
 The Panel A regression coefficients provide a stronger check than the alpha values alone. In @tbl-panel-a, estimated betas are generally close to their published counterparts, and the managed series are only partly explained by static factor exposure. Market, Momentum and Profitability reject a zero intercept at the 5% level under the adopted HC1 standard errors; Value is marginal at approximately the 9% level, and Size and Investment are insignificant.
 
+\begingroup
+\fontsize{8pt}{10pt}\selectfont
+\setlength{\tabcolsep}{3pt}
 | Factor | Paper $\alpha$ | Our $\alpha$ | Paper $\beta$ | Our $\beta$ | $R^2$ | HC1 SE | $t$ | $p$ | $N$ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Mkt-RF | 4.86 | 4.953 | 0.61 | 0.601 | 0.361 | 1.568 | 3.159 | 0.0016 | 1,065 |
 | SMB | -0.58 | -0.519 | 0.62 | 0.602 | 0.363 | 0.920 | -0.564 | 0.5730 | 1,065 |
 | HML | 1.97 | 1.773 | 0.57 | 0.545 | 0.297 | 1.047 | 1.693 | 0.0904 | 1,065 |
-| Momentum | 12.51 | 12.959 | 0.47 | 0.451 | 0.203 | 1.710 | 7.577 | $<0.0001$ | 1,060 |
+| MOM | 12.51 | 12.959 | 0.47 | 0.451 | 0.203 | 1.710 | 7.577 | $<0.0001$ | 1,060 |
 | RMW | 2.44 | 2.679 | 0.62 | 0.583 | 0.340 | 0.890 | 3.010 | 0.0026 | 621 |
 | CMA | 0.38 | 0.450 | 0.68 | 0.684 | 0.468 | 0.669 | 0.673 | 0.5007 | 621 |
 
 : Panel A regression details. Alphas and standard errors are annualized percentage points; $R^2$ and $p$ are reconstructed. {#tbl-panel-a}
 
+\endgroup
+
 Panel B assesses whether the intercept persists after controlling for the other standard equity factors. Market, Value, Momentum and Profitability have positive and significant reconstructed intercepts. Size and Investment remain insignificant. The Investment alpha changes sign relative to the published near-zero coefficient, but the difference is small compared with its standard error.
 
-| Factor | Paper alpha | Our alpha | Paper SE | Our HC1 SE | Our $p$ |
+| Factor | Paper $\alpha$ | Our $\alpha$ | Paper SE | HC1 SE | $p$ |
 |---|---:|---:|---:|---:|---:|
 | Market | 5.45 | 5.638 | 1.56 | 1.565 | 0.0003 |
 | SMB | -0.33 | -0.222 | 0.89 | 0.904 | 0.8063 |
 | HML | 2.66 | 2.507 | 1.02 | 1.055 | 0.0175 |
-| Momentum | 10.52 | 10.856 | 1.60 | 1.585 | $<0.0001$ |
+| MOM | 10.52 | 10.856 | 1.60 | 1.585 | $<0.0001$ |
 | RMW | 3.18 | 3.475 | 0.83 | 0.903 | 0.0001 |
 | CMA | -0.01 | 0.038 | 0.68 | 0.684 | 0.9559 |
 
 : Panel B intercept comparison, annualized percentage points. {#tbl-panel-b}
 
-The reconstruction also remains close when the historical endpoint is extended through December 2015 (see the appendix). Differences in daily and monthly source vintages, count conventions and robust standard-error estimation may account for remaining discrepancies; the experiments do not isolate their individual effects.
+The reconstruction also remains close when the historical endpoint is extended through December 2015 (see the appendix). Differences in daily and monthly source vintages and count conventions may account for remaining coefficient discrepancies. Robust covariance conventions can affect standard errors and significance, but not OLS point estimates; the individual effects are not isolated here.
 
 ## Agreement with author-provided series
 
@@ -228,7 +354,7 @@ As a separate check, we compare the reconstructed managed returns with the overl
 | Market | 1,060 | 0.99998 | 3.76 |
 | SMB | 1,060 | 0.99901 | 17.01 |
 | HML | 1,060 | 0.99845 | 27.81 |
-| Momentum | 1,060 | 0.99811 | 33.05 |
+| MOM | 1,060 | 0.99811 | 33.05 |
 | RMW | 621 | 0.99656 | 26.49 |
 | CMA | 621 | 0.99101 | 33.60 |
 
@@ -238,69 +364,99 @@ Market's managed-return correlation is particularly high, and all six correlatio
 
 ## Economic interpretation of the historical evidence
 
-![Market return and risk sorted by previous-month realized variance, using the historical FIZ data through December 2015. Average returns and standard deviations are annualized; mean divided by variance is based on decimal returns.](../results/replication_final/figures/figure1_market_volatility_sorts.png){#fig-sorts width=100%}
+![Market return and risk sorted by previous-month realized variance, using the historical FIZ data through December 2015. Average returns and standard deviations are annualized; mean divided by variance is based on decimal returns.](../results/replication_final/figures/figure1_market_volatility_sorts.png){#fig-sorts width=100% fig-pos="H"}
 
 The time-series sort in @fig-sorts groups subsequent monthly Market outcomes according to the preceding month's realized variance. The dispersion of subsequent returns rises across the volatility groups, while average returns do not display the same clear monotonic relationship. This pattern motivates varying exposure inversely with risk. The average-return profile differs from the published figure in some intermediate groups; this is an approximate reconstruction, not a reproduction of the original recession-probability panel.
 
-![Annualized realized volatility of the six factors over their available historical periods through December 2015.](../results/replication_final/figures/figure2_factor_volatility.png){#fig-rv width=100%}
+![Annualized realized volatility of the six factors over their available historical periods through December 2015.](../results/replication_final/figures/figure2_factor_volatility.png){#fig-rv width=100% fig-pos="H"}
 
 @fig-rv illustrates the pronounced time variation of realized risk across the factor series. A constant allocation consequently corresponds to different levels of exposure to conditional risk over time. The figure is descriptive and does not establish that the return premium compensates insufficiently for risk in every historical episode.
 
-![Historical Market wealth and drawdown illustration through December 2015, using the December-endpoint normalization and monthly RF added to both excess-return series.](../results/replication_final/figures/figure3_market_cumulative_drawdown.png){#fig-historical-wealth width=100%}
+![Historical Market wealth and drawdown illustration through December 2015, using the December-endpoint normalization and monthly RF added to both excess-return series.](../results/replication_final/figures/figure3_market_cumulative_drawdown.png){#fig-historical-wealth width=100% fig-pos="H"}
 
 The cumulative comparison in @fig-historical-wealth illustrates the long-run return path under the historical normalization. It adds the monthly risk-free return to the managed and unmanaged market excess returns before compounding. This is a frictionless total-return illustration rather than an actual account NAV. The figures use the December endpoint, whereas the principal Table I results use the inferred April endpoint.
 
 Taken together, the coefficient estimates, author-series agreement and historical illustrations support the central numerical result of the original paper for the selected six factors. The next experiment asks whether that empirical benefit persists beyond the original observation period.
 
-# Temporal robustness: the 2016–2025 experiment
+# Temporal robustness: Subsequent-sample experiment
 
-## Factor-level performance
+The original inverse-RV rule is evaluated on 120 monthly outcomes for each of the six factors from January 2016 to December 2025. As established in Section 3.4, B1 uses retrospective equal-volatility normalization to assess the economic benefit of volatility timing, while B2 freezes the historical FIZ calibration to examine realized risk and exposure. Both specifications use the same current-vintage CIZ returns and preceding-month variance estimates during evaluation. M0 denotes the unmanaged factor with unit exposure.
 
-The later sample contains 120 monthly outcomes for each of the six factors. The underlying volatility-management rule is unchanged. The frozen normalization is estimated from the historical FIZ period, while the later factor returns and realized variance use the current CIZ-based vintage.
+## B1: Investment performance at equal realized risk
 
-| Factor | Unmanaged SR | Managed SR | Alpha (%/yr) | HAC $p$ | Managed DD |
+| Factor | Common ann. vol. | M0 ann. excess return | B1 ann. excess return | M0 Sharpe | B1 Sharpe |
 |---|---:|---:|---:|---:|---:|
-| Market | 0.823 | 0.593 | 1.695 | 0.731 | -37.4% |
-| SMB | -0.216 | -0.345 | -0.804 | 0.364 | -22.4% |
-| HML | -0.037 | -0.275 | -1.179 | 0.271 | -25.4% |
-| Momentum | 0.026 | 0.131 | 0.543 | 0.576 | -8.8% |
-| RMW | 0.467 | 0.449 | 0.232 | 0.650 | -5.0% |
-| CMA | -0.077 | -0.279 | -0.940 | 0.282 | -17.4% |
+| Market | 15.74% | 12.95% | 9.33% | 0.823 | 0.593 |
+| SMB | 9.58% | -2.07% | -3.31% | -0.216 | -0.345 |
+| HML | 13.34% | -0.49% | -3.67% | -0.037 | -0.275 |
+| Momentum | 13.32% | 0.35% | 1.75% | 0.026 | 0.131 |
+| RMW | 7.61% | 3.55% | 3.42% | 0.467 | 0.449 |
+| CMA | 8.48% | -0.65% | -2.37% | -0.077 | -0.279 |
 
-: Annualized Sharpe ratios, spanning alphas, HAC $p$-values and managed maximum drawdown proxies for B2 over January 2016–December 2025. DD compounds excess returns rather than a funded portfolio NAV. {#tbl-later}
+: Annualized arithmetic excess returns, common realized volatility and standalone Sharpe ratios under B1, January 2016–December 2025. {#tbl-later}
 
-![Unmanaged and inverse-variance-managed standalone Sharpe ratios over 2016–2025.](../results/out_of_sample/figures/sharpe_by_factor.png){#fig-later-sharpe width=95%}
+At equal realized volatility, five of the six managed factors earn lower average excess returns than their unmanaged counterparts. For Market, annualized excess return falls from 12.95% to 9.33% despite identical volatility of 15.74%. Momentum is the only factor with an improved return, increasing from 0.35% to 1.75%, while Profitability exhibits only a modest deterioration. Size, Value and Investment have negative unmanaged Sharpe ratios and even lower managed ratios; these comparisons concern positive exposure to each factor, not the optimal direction of an unconstrained investment.
 
-The contrast with the original historical evidence is pronounced for Market and Momentum. Market's unmanaged annualized arithmetic excess return is 12.95%, with volatility of 15.74% and a Sharpe of 0.823. The frozen managed strategy earns 9.52% annualized with volatility of 16.06% and a Sharpe of 0.593. Thus the realized loss of return is not accompanied by a reduction in aggregate volatility under this particular calibration. Its drawdown proxy is also larger, at 37.4% versus 25.3%.
+![Unmanaged and inverse-variance-managed standalone Sharpe ratios over 2016–2025. B1 and B2 coincide because their returns differ only by a positive constant.](../results/out_of_sample/figures/sharpe_by_factor.png){#fig-later-sharpe width=95% fig-pos="H"}
 
-Momentum exhibits a modest increase in standalone Sharpe, from 0.026 to 0.131, but its historical spanning alpha of 12.96% falls to 0.54% annualized in the later sample. The latter is not statistically distinguishable from zero. RMW retains a positive Sharpe with only a small reduction after management. Size, Value and Investment have negative unmanaged Sharpe ratios during the period and still lower managed ratios. For these negative-premium factors, the comparison concerns the specified positive exposure to the factor; it does not establish the optimal direction of an unconstrained investment.
+The equal-volatility comparison isolates differences in realized return at the same aggregate risk level. It does not establish a prospective trading advantage because B1 uses evaluation-period returns to determine its scale. As @fig-later-sharpe illustrates, the standalone Sharpe results are identical under B1 and B2, as implied by the scaling identity in Section 3.4.
 
-Five of the six managed factors therefore have lower standalone Sharpe in the later period. This descriptive result challenges the persistence of the historical risk-adjusted performance benefit. However, Market and RMW still have positive estimated spanning alphas, illustrating why the standalone and incremental opportunity-set questions should not be conflated.
+## B1: Persistence of historical alphas and statistical inference
 
-## Statistical uncertainty
+The subsequent-sample spanning regressions follow the Panel A specification, using each unmanaged factor as the benchmark. B1 permits a comparison with the historical replication under the same equal-volatility convention, although the samples and data vintages differ. The historical and subsequent alphas are reported together with HAC inference and paired Sharpe-difference intervals in @tbl-bootstrap.
 
-| Factor | Managed minus unmanaged SR | 95% interval lower | 95% interval upper |
-|---|---:|---:|---:|
-| Market | -0.230 | -0.851 | 0.515 |
-| SMB | -0.129 | -0.487 | 0.241 |
-| HML | -0.239 | -0.687 | 0.194 |
-| Momentum | 0.105 | -0.281 | 0.507 |
-| RMW | -0.018 | -0.386 | 0.328 |
-| CMA | -0.203 | -0.632 | 0.229 |
+| Factor | Historical alpha (%) | B1 alpha (%) | HAC $p$ | $\Delta SR$ | 95% CI |
+|---|---:|---:|---:|---:|---:|
+| Market | 4.953 | 1.661 | 0.731 | -0.230 | [-0.851, 0.515] |
+| SMB | -0.519 | -1.639 | 0.364 | -0.129 | [-0.487, 0.241] |
+| HML | 1.773 | -3.298 | 0.271 | -0.239 | [-0.687, 0.194] |
+| Momentum | 12.959 | 1.492 | 0.576 | 0.105 | [-0.281, 0.507] |
+| RMW | 2.679 | 0.679 | 0.650 | -0.018 | [-0.386, 0.328] |
+| CMA | 0.450 | -1.900 | 0.282 | -0.203 | [-0.632, 0.229] |
 
-: Paired circular six-month moving-block bootstrap percentile intervals for Sharpe differences, 1,000 replications. {#tbl-bootstrap}
+: Reconstructed historical and B1 annualized Panel A spanning alphas, HAC $p$-values and paired $\Delta SR$ confidence intervals. HAC uses three monthly lags; confidence intervals use 1,000 paired circular six-month block-bootstrap replications. {#tbl-bootstrap}
 
-Every paired interval in @tbl-bootstrap contains zero. The Market interval permits both substantial deterioration and meaningful improvement. Similarly, the positive Momentum point estimate is compatible with either a gain or a loss. All six HAC spanning-alpha tests in @tbl-later also fail to reject zero at conventional significance levels.
+The bootstrap intervals are calculated from B2 returns but also apply to B1 because the Sharpe difference is invariant to positive constant rescaling of the managed series. All six estimated alphas decline relative to the historical reconstruction, with Value and Investment changing sign. Momentum's historical alpha of 12.96% falls to 1.49%, and Market's falls from 4.95% to 1.66%. Market and Profitability nevertheless retain positive estimated alphas despite lower standalone Sharpe ratios. For example, Market's estimated B1 beta is 0.592, so its annualized spanning alpha is approximately
 
-The later evidence is therefore weaker than the original historical evidence, but the experiment does not establish statistically significant deterioration or equivalence. The comparatively short outcome period limits precision, and the tests do not identify whether differences are due to structural changes, factor behavior, sampling variation or data-vintage effects. The same positive fixed normalization scalar affects alpha magnitudes but not frictionless standalone Sharpe or the associated alpha $t$-statistic.
+$$
+\widehat\alpha_{\mathrm{ann}}=9.33\%-0.592\times12.95\%\approx1.66\%.
+$$
+
+This illustrates the distinction between standalone performance and incremental returns beyond static factor exposure discussed in Section 2.2.
+
+None of the six subsequent-sample alphas is statistically significant at the 5% level, and every paired Sharpe-difference interval contains zero. For Market, the interval permits both substantial deterioration and meaningful improvement; Momentum's positive Sharpe difference is likewise inconclusive. The evidence therefore does not establish that the historical investment benefits persist. However, these are tests of subsequent-sample alpha and Sharpe differences, not formal tests of changes in alpha across samples or tests of equivalence. The short evaluation period, sampling variation and differences in data vintage limit the strength of the conclusion.
+
+## B2: Robustness of historical risk calibration
+
+B2 applies the factor-specific normalization constants estimated from the historical FIZ sample through April 2015. Unlike B1, realized volatility is not constrained to equal that of the unmanaged factor in the subsequent period. The effectiveness of the historical calibration is assessed using the ratio of B2 realized volatility to unmanaged realized volatility, with a ratio of one indicating that the historical relative-volatility target is reproduced.
+
+\begingroup
+\fontsize{8pt}{10pt}\selectfont
+\setlength{\tabcolsep}{3pt}
+| Factor | M0 ann. vol. | B2 ann. vol. | Vol. ratio | B2 ann. excess return | B2 alpha (%) | B2 DD |
+|---|---:|---:|---:|---:|---:|---:|
+| Market | 15.74% | 16.06% | 1.021 | 9.52% | 1.695 | -37.4% |
+| SMB | 9.58% | 4.70% | 0.491 | -1.62% | -0.804 | -22.4% |
+| HML | 13.34% | 4.77% | 0.358 | -1.31% | -1.179 | -25.4% |
+| Momentum | 13.32% | 4.85% | 0.364 | 0.64% | 0.543 | -8.8% |
+| RMW | 7.61% | 2.60% | 0.342 | 1.17% | 0.232 | -5.0% |
+| CMA | 8.48% | 4.20% | 0.495 | -1.17% | -0.940 | -17.4% |
+
+: Frozen historical-normalization results for B2, January 2016–December 2025. DD = maximum drawdown calculated from compounded excess returns rather than a funded portfolio NAV.{#tbl-b2-calibration}
+
+\endgroup
+
+Market and Momentum illustrate contrasting calibration outcomes. Market achieves approximately the intended relative volatility, with realized risk only 2% above that of the unmanaged factor, although annualized excess return declines from 12.95% to 9.52%. Its drawdown proxy also worsens from -25.3% to -37.4%. Momentum, by contrast, realizes only 36.4% of the unmanaged volatility. The remaining four factors also realize substantially less risk than their unmanaged counterparts. These differences demonstrate that the historical scale need not reproduce its intended relative risk level in a new sample. Lower absolute volatility under B2 should not itself be interpreted as improved risk-adjusted performance.
+
+Even when aggregate volatility is close to the intended level, individual portfolio exposures can be excessive: the B2 Market multiplier reaches 4.26. This distinction motivates the more detailed exposure and implementation assessment in Section 6.
 
 ## Variation across historical subperiods
 
-![Descriptive Market and Momentum Sharpe ratios across three subsequent-sample subperiods.](../results/out_of_sample/figures/regime_sharpe.png){#fig-regimes width=95%}
+![Market and Momentum Sharpe ratios across three subsequent-sample subperiods.](../results/out_of_sample/figures/regime_sharpe.png){#fig-regimes width=95% fig-pos="H"}
 
-The descriptive subperiod comparison in @fig-regimes provides further context. Market unmanaged and managed Sharpe ratios are 1.080 and 0.692 in 2016–2019, 0.394 and -0.056 in 2020–2022, and 1.345 and 1.179 in 2023–2025. For Momentum the corresponding pairs are -0.191 and -0.208, 0.397 and 0.759, and -0.131 and 0.307. These short subperiods contain only 36–48 months each; they are descriptive rather than independently powered regime or structural-break tests.
+The subperiod comparison in @fig-regimes provides further context. Market unmanaged and managed Sharpe ratios are 1.080 and 0.692 in 2016–2019, 0.394 and -0.056 in 2020–2022, and 1.345 and 1.179 in 2023–2025. The unmanaged Market outperforms in all three subperiods. For Momentum, the corresponding pairs are -0.191 and -0.208, 0.397 and 0.759, and -0.131 and 0.307, showing that the observed benefit is concentrated in the latter two subperiods. The managed Sharpe ratios are unchanged if B1 replaces B2 because the two series differ by a positive constant throughout the evaluation period.
 
-The original strategy can therefore be sensitive to both factor choice and realized market conditions. The later-sample results motivate examining the practical properties of the allocation rule itself, rather than assuming that a historically favorable spanning alpha will translate into persistent investment gains.
+These subperiods contain only 36–48 monthly observations each and are descriptive rather than independently powered regime or structural-break tests. Taken together, the subsequent-sample evidence points to the sensitivity of volatility management to factor choice and market conditions, motivating an assessment of the original rule's practical limitations before considering alternative forecasts and exposure constraints.
 
 # Critical assessment of the original allocation rule
 
@@ -320,7 +476,7 @@ $$
 
 An unusually quiet month can generate a substantial position before the next month's risk is known. If the subsequent period contains a sudden market shock, the position may amplify the loss. Conversely, reducing exposure following a turbulent month may limit participation in a rebound. A backward-looking rule cannot eliminate either risk.
 
-![Frozen historical-normalization Market exposure during 2016–2025.](../results/out_of_sample/figures/exposure_mkt_rf.png){#fig-exposure width=95%}
+![Frozen historical-normalization Market exposure during 2016–2025.](../results/out_of_sample/figures/exposure_mkt_rf.png){#fig-exposure width=95% fig-pos="H"}
 
 In the frozen-scale Market experiment, the maximum multiplier is 4.26, its 99th percentile is 3.81, and 22.5% of months exceed 1.5 times exposure. The average absolute monthly target-weight change is 0.708. Among months with weights above 1.5, the worst observed managed excess return is approximately -27.3%. These figures demonstrate why a seemingly low-risk recent period is not necessarily a low-risk investment opportunity.
 
@@ -332,7 +488,7 @@ The strategy reallocates exposure monthly. Changing the multiplier may require e
 
 The later sample also provides a direct warning against extrapolating the original alphas. The risk-return relationship may change over time, and revised data cannot recreate precisely the information available to historical investors. A limited 120-month sample cannot determine whether the underlying economic relation has permanently changed. A useful modification must therefore be assessed both in terms of its risk forecast and its realized portfolio behavior; improving one does not guarantee improving the other.
 
-# Practical extensions: forecasting and exposure constraints
+# Practical extensions: Conditional variance forecasting and exposure constraints
 
 ## Conditional variance forecasting
 
@@ -350,14 +506,21 @@ h_d=\omega+\alpha_G\epsilon_{d-1}^2+\beta_G h_{d-1},
 \qquad \omega>0,\quad \alpha_G,\beta_G\ge0.
 $$
 
-Under the fitted stationary specification, $\alpha_G+\beta_G<1$ and the long-run variance is $\bar h=\omega/(1-\alpha_G-\beta_G)$. Given the final daily observation $D$ of a decision month, the one-step forecast is
+The covariance-stationarity condition $\alpha_G+\beta_G<1$ ensures finite unconditional variance $\bar h=\omega/(1-\alpha_G-\beta_G)$ and mean-reverting variance forecasts. Given the final daily observation $D$ of a decision month, the one-step forecast is
 
 $$
 \widehat h_{D+1\mid D}=\widehat\omega+
 \widehat\alpha_G\epsilon_D^2+\widehat\beta_G h_D.
 $$
 
-For $j\ge1$, subsequent analytic forecasts mean-revert according to
+For longer horizons, future innovations are unobserved. Under the fitted model, $\mathbb E_D[\epsilon_{D+j}^2]=\widehat h_{D+j\mid D}$, where $\mathbb E_D$ conditions on information through day $D$. Taking conditional expectations of the GARCH recursion gives
+
+$$
+\widehat h_{D+j+1\mid D}=\widehat\omega+
+(\widehat\alpha_G+\widehat\beta_G)\widehat h_{D+j\mid D},\qquad j\ge1.
+$$
+
+Equivalently, the forecasts mean-revert according to
 
 $$
 \widehat h_{D+j\mid D}=\widehat{\bar h}
@@ -365,14 +528,15 @@ $$
 (\widehat h_{D+1\mid D}-\widehat{\bar h}).
 $$
 
-The sum of the next 21 forecast daily conditional variances is used as the monthly risk proxy,
+Since future innovations are conditionally uncorrelated under the GARCH model, their variance forecasts add over time. The variance of the sum of the next 21 daily innovations is therefore used as the monthly risk proxy:
 
 $$
 \widehat V_{t+1\mid t}^{G}
+=\operatorname{Var}_D\!\left(\sum_{j=1}^{21}\epsilon_{D+j}\right)
 =\sum_{j=1}^{21}\widehat h_{D+j\mid D}.
 $$
 
-The model is fitted on the trailing 1,260 daily observations through each decision month, refitted monthly, with a constant mean. Daily returns are multiplied by 100 for numerical estimation and the forecast variance is converted back to decimal-squared units. Fits that do not converge or do not satisfy the stationarity screen are excluded. The fixed 21-session horizon is an approximation to the next calendar month, not an exact prediction of the calendar month's demeaned realized variance.
+The model is fitted on the trailing 1,260 daily observations through each decision month, refitted monthly, with a constant mean. Daily returns are multiplied by 100 for numerical estimation and the forecast variance is converted back to decimal-squared units. Nonconverged fits and fits with persistence at or above one are excluded to retain a finite-variance, mean-reverting specification, although finite-horizon forecasts can exist at unit persistence. The fixed 21-session horizon is an approximation to the next calendar month, not an exact prediction of the calendar month's demeaned realized variance.
 
 Two simpler forecasts provide benchmarks for forecast accuracy. Lagged RV uses $RV_t^{21}=21RV_t/n_t$. The second fits an AR(1) to the logarithm of this measure using up to 120 historical monthly observations, and transforms the prediction back using the lognormal residual-variance adjustment $\exp(\widehat\ell_{t+1}+\widehat s_e^2/2)$. The forecast evaluation target is $RV_{t+1}^{21}=21RV_{t+1}/n_{t+1}$. Count scaling makes the forecast comparison nominally comparable across months; the original portfolio rule continues to use the unscaled monthly RV.
 
@@ -385,11 +549,11 @@ L_{\mathrm{QLIKE}}(V,\widehat V)
 L_{\mathrm{SE}}(V,\widehat V)=(V-\widehat V)^2.
 $$
 
-Lower average QLIKE or mean squared error indicates better forecasting under the respective criterion. Neither loss directly measures the investment outcome of the inverse-variance rule, which also depends on the next factor return.
+QLIKE measures relative forecast error and is minimized at zero when forecast and realized variance coincide. It penalizes severe underprediction asymmetrically, whereas squared error measures absolute deviations. Lower average loss indicates better forecasting under the chosen criterion, but neither measure directly evaluates investment performance.
 
 ## Allocation rules and common calibration
 
-The extension compares five primary strategies. Each managed rule determines the next month's exposure using information up to the decision month, and the managed return is $w_t f_{t+1}$.
+The extension compares five strategies, each choosing next-month exposure using information available through the decision month, with managed return $w_t f_{t+1}$. Motivated by the extreme exposures identified in Section 6.2 and the leverage-constrained specifications in Table V of @moreira2017, the primary cap is set at 1.5 to permit moderate leverage while limiting excessive positions. A stricter 1.0 cap is evaluated as a supplementary sensitivity in the Appendix. These thresholds are literature-motivated, not optimized over the evaluation sample.
 
 | Model | Allocation $w_t$ | Interpretation |
 |---|---|---|
@@ -401,11 +565,11 @@ The extension compares five primary strategies. Each managed rule determines the
 
 : Portfolio strategies in the primary extension comparison. {#tbl-models}
 
-M0 and M1 carry forward the unmanaged benchmark and original methodology. M2, M3 and M4 examine exposure constraints, the alternative variance estimate and their combination. The AR(1) forecast is used only as a forecasting comparator; no AR-based portfolio is required for this limited test.
+M0 and M1 provide the benchmarks. Comparing M2 with M1 isolates the exposure cap, M3 with M1 isolates the variance forecast, and M4 with M2 or M3 examines the incremental effect of each modification when the other is present. AR(1) is used only as a forecasting comparator.
 
-For the extension, $c_R$ and $c_G$ are separately estimated from identical valid historical outcomes between February 1981 and April 2015, using the current-vintage training history. Each scale targets the sample standard deviation of the same unmanaged factor over those matched historical months. There are 411 valid training outcomes for Market and 351 for Momentum. The constants are held fixed during 2016–2025. This common calibration differs from the historical FIZ scale used in B2. It avoids attributing differences between capped strategies solely to the use of different training periods or risk targets. After a cap is applied, the strategy is not rescaled; the realized risk budget is allowed to change.
+The constants $c_R$ and $c_G$ are separately estimated over identical valid historical outcomes from February 1981 to April 2015, using current-vintage data and the same unmanaged volatility target within each factor. There are 411 valid calibration months for Market and 351 for Momentum. Both constants remain fixed during 2016–2025. Unlike B2's historical FIZ normalization, this common calibration controls for differences in training samples and risk targets. No rescaling is performed after imposing the caps.
 
-For Market, all five models are compared on 120 months. For Momentum, seven GARCH fits reach or exceed the unit-persistence boundary, leaving 113 matched months. All five models use the same available outcomes for each factor in the primary comparison. Exclusion is based on the fit screen, not on observed portfolio performance; nevertheless, the Momentum comparison is conditional on forecast availability and is not a complete implementable wealth path.
+All five models are evaluated on identical months within each factor: 120 for Market and 113 for Momentum, where seven GARCH fits reach or exceed the unit-persistence boundary. The exclusions are based on the fit screen rather than realized portfolio performance. Nevertheless, the Momentum results remain conditional on forecast availability and do not represent a complete implementable wealth path.
 
 ## Forecast accuracy
 
@@ -424,7 +588,7 @@ GARCH achieves lower mean QLIKE and MSE than both simpler forecasts for Market a
 
 Against the AR(1) benchmark, the Market QLIKE interval is [-0.329, 0.017], while Momentum's is [-0.101, -0.003]. The latter narrowly excludes zero. All four MSE-difference intervals contain zero. Thus the evidence for improved forecasting is strongest for QLIKE relative to the simple lagged-RV benchmark, rather than a general demonstration that GARCH dominates every alternative under all losses.
 
-![Market variance forecasts and realized 21-session-equivalent target over the stored evaluation period.](../results/extensions/figures/variance_forecasts_mkt_rf.png){#fig-garch width=95%}
+![Market variance forecasts and realized 21-session-equivalent target over the stored evaluation period.](../results/extensions/figures/variance_forecasts_mkt_rf.png){#fig-garch width=95% fig-pos="H"}
 
 The lower average forecast loss is consistent with GARCH's ability to smooth the influence of recent shocks and account for persistent conditional variance. The fit diagnostics also reveal limitations: standardized-residual Jarque–Bera tests reject normality in 120 of 120 Market fits and 117 of 120 Momentum fits. These are descriptive counts from overlapping rolling windows, not independent tests. The Gaussian assumption is imperfect, and forecast quality must be evaluated separately from the subsequent allocation performance.
 
@@ -438,7 +602,7 @@ The lower average forecast loss is consistent with GARCH's ability to smooth the
 | M3 | 9.26% | 11.30% | 0.819 | 1.65 | -18.09% |
 | M4 | 9.39% | 11.09% | 0.847 | 1.50 | -16.98% |
 
-: Market strategy performance under common historical calibration, all 120 matched months. DD is the compounded-excess-return drawdown proxy. {#tbl-market-models}
+: Market strategy performance under common historical calibration (120 months). DD = compounded-excess-return drawdown proxy. {#tbl-market-models}
 
 For Market, the common-calibrated inverse-RV benchmark has a maximum multiplier of 4.89 and an annualized volatility of 18.45%. This differs from the B2 exposure of 4.26 because the normalization constants differ, not because the underlying RV rule changes. Imposing the 1.5 cap reduces realized volatility and the drawdown proxy substantially, while increasing the observed standalone Sharpe from 0.593 to 0.770. The reduction in risk comes with lower arithmetic excess return.
 
@@ -462,15 +626,25 @@ The intervals in @tbl-market-inference all include zero. The spanning regression
 | M3 | 6.06% | 0.131 | 1.52 | 0.445 |
 | M4 | 6.06% | 0.131 | 1.50 | 0.446 |
 
-: Momentum strategy performance on 113 matched months. The unmanaged Sharpe differs from the 120-month value in @tbl-later because the seven excluded months are omitted from all five strategies. {#tbl-mom-models}
+: Momentum strategy performance on 113 matched months. {#tbl-mom-models}
 
 Momentum provides a contrasting case. Its common-calibrated RV multiplier never exceeds 1.5 in the matched sample, so M1 and M2 are identical. GARCH increases the observed Sharpe by only about 0.009, with a paired interval of [-0.167, 0.179]. The capped GARCH strategy is almost indistinguishable from uncapped GARCH in this comparison. Consequently, the practical effect of a hard cap depends on the frequency and magnitude of exposures that would otherwise exceed it.
 
-The unavailable Momentum outcomes are July–December 2022 and March 2023. Since no fallback forecast is specified, we do not calculate continuous drawdowns or transaction costs for the gapped GARCH path. The matched-sample result addresses performance conditional on obtaining an accepted forecast, rather than the experience of an investor who must hold an allocation in every month.
-
 ## Sensitivity to trading costs and financing
 
-The Market comparison permits a simple cost sensitivity over the full continuous outcome period. Let $\kappa$ be a one-way trading cost per unit absolute change in target exposure and $s$ an annual financing spread. The net excess-return approximation is
+Following the transaction-cost analysis in Table IV of @moreira2017, the Market extension evaluates the sensitivity of returns to trading costs and adds a financing charge for leveraged exposure. Let $\kappa$ denote the one-way trading cost per unit absolute change in target exposure and $s$ the annual financing spread above the risk-free rate.
+
+For a funded Market position with $w_t>1$, assume the additional exposure is financed at the monthly rate $r_{b,t+1}=r_{f,t+1}+s/12$. Before trading costs, the excess return is
+
+$$
+\begin{aligned}
+w_tR_{M,t+1}-(w_t-1)r_{b,t+1}-r_{f,t+1}
+&=w_t(R_{M,t+1}-r_{f,t+1})-(w_t-1)\frac{s}{12}\\
+&=w_tf_{t+1}-(w_t-1)\frac{s}{12}.
+\end{aligned}
+$$
+
+For $0\le w_t\le1$, the remaining capital is assumed to earn the risk-free rate, so no financing spread is charged. Adding the trading cost for each increase or decrease in target exposure gives the project's net excess-return approximation:
 
 $$
 f^{net}_{t+1}=w_t f_{t+1}
@@ -478,7 +652,7 @@ f^{net}_{t+1}=w_t f_{t+1}
 -\frac{s}{12}\max(w_t-1,0).
 $$
 
-The initial position is charged from zero. The financing spread is applied only to Market exposure above one; the aggregate long-short factor returns do not reveal the corresponding financing needs. Trading cost is evaluated at 1, 5, 10 and 25 basis points per unit weight change, and the annual Market financing spread is set to 200 basis points. These are illustrative scenario assumptions, not empirically estimated execution or borrowing costs.
+The initial position is charged from zero. The primary trading-cost scenario is 10 basis points per unit exposure change, consistent with Table IV of the original paper; the sensitivity analysis uses 1, 5, 10 and 25 basis points. The annual financing spread is set to 200 basis points as a project-specific illustrative assumption. The financing charge is restricted to Market because aggregate long-short factor returns do not identify underlying funding needs. Neither cost is estimated from actual institutional executions or borrowing rates.
 
 | Strategy | Gross Sharpe | Net Sharpe (10 bp) | Net ann. excess return |
 |---|---:|---:|---:|
@@ -491,15 +665,38 @@ The observed gross advantage of capped GARCH over capped RV remains under this s
 
 The cost calculation does not model pre-rebalancing weight drift, security-level turnover, market impact, dynamic borrowing rates or collateral. It should be understood as a sensitivity to the magnitude of implementation frictions rather than an estimate of realized institutional profitability.
 
-# Scope adaptations, limitations and further developments
+## Overall assessment of the practical extensions
 
-This study adopts the single-factor inverse-variance allocation and historical spanning regressions of Moreira and Muir [@moreira2017]. It restricts the numerical replication to six standard U.S. equity factors, and the subsequent-sample extension to Market and Momentum. The original paper's broader multifactor optimization, recession analysis, and equilibrium implications are not tested. The later sample provides an independent set of outcome dates relative to the historical reconstruction, but not a point-in-time database replay.
+Replacing lagged realized variance with GARCH improves variance forecasting for both Market and Momentum, particularly under QLIKE. For Market, GARCH also substantially reduces extreme exposures without imposing an explicit cap. However, the smaller portfolio improvement for Momentum and the unsuccessful GARCH fits demonstrate that forecasting benefits do not necessarily translate into consistent investment gains.
 
-The historical replication is subject to the inferred April 2015 endpoint and the difference between the preserved FIZ archive and the original publication vintage. The later experiment uses revised CIZ-based history; it cannot distinguish vintage changes from economic changes. Further investigation using contemporaneously archived factor files would allow a stronger real-time assessment. The 120-month outcome window also limits statistical power, especially for comparing factor-specific Sharpe ratios across multiple specifications.
+Exposure constraints address a different limitation by directly restricting portfolio allocations. The cap substantially reduces Market volatility and drawdown, while its effect on Momentum is limited because the original exposures rarely exceed the threshold. Its effectiveness therefore depends on the magnitude and frequency of excessive allocations.
 
-The forecast extension replaces the original risk proxy with a fixed-horizon Gaussian GARCH forecast. The lower forecast losses demonstrate potential statistical improvement, but the residual diagnostics and seven Momentum boundary fits indicate model risk. A useful operational development would specify a fallback forecast, such as lagged RV, whenever an estimated GARCH model is unsuitable. An asymmetric or heavy-tailed GARCH model could address departures from Gaussian innovations and the leverage effect, while an inverse-volatility allocation or variance floor could reduce sensitivity to small variance estimates. These are suggested developments, not additional tested strategies or claims of established improvement.
+Combining GARCH forecasting and exposure constraints produces the highest observed gross Sharpe ratio among the five Market strategies considered. Nevertheless, the improvement over the unmanaged benchmark is statistically inconclusive and does not persist against that gross benchmark under the primary implementation-cost scenario.
 
-Finally, institutional feasibility depends on the investor's exposure limits, funding arrangements, risk budget and ability to trade the underlying securities. A portfolio-level implementation would account for actual pre-trade weights, risk-free collateral returns, costs of maintaining factor legs and state-dependent financing. It would also compare the strategies under a stated investment objective rather than infer utility directly from a forecast loss or historical spanning intercept. The original paper considers alternative forecasts and leverage restrictions; the present contribution is their evaluation in a distinct subsequent sample and a transparent comparison of forecasting and economic outcomes.
+Overall, GARCH and exposure constraints improve selected statistical and risk-management properties of the original methodology, but neither establishes superior economic performance. Their practical value depends on the underlying factor, the stability of the conditional risk-return relationship, the investor's risk tolerance and implementation constraints.
+
+# Limitations and further developments
+
+Despite the close historical replication and subsequent methodological extensions, several limitations remain regarding data availability, statistical inference, model specification and institutional implementation. These limitations motivate the following directions for further development.
+
+The historical reconstruction relies on an inferred April 2015 endpoint and a preserved FIZ archive rather than the original publication vintage. The subsequent evaluation uses revised CIZ-based data, preventing a fully point-in-time assessment or the separation of economic changes from data-vintage effects. Further investigation using consistent data vintages and contemporaneously available factor returns would strengthen the robustness of the empirical conclusions. Extending the evaluation to international markets, additional asset classes and longer subsequent samples would also help assess the generalizability of volatility management.
+
+The 120-month evaluation period limits statistical power, while the bootstrap inference is conditional on the constructed portfolio returns and does not explicitly incorporate model estimation uncertainty. Further developments could include rolling analyses of the conditional risk-return relationship, formal parameter-stability tests and bootstrap procedures that incorporate model re-estimation. These would help distinguish temporary sampling variation from persistent changes in the economic effectiveness of volatility timing.
+
+The Gaussian GARCH specification is limited by departures from normality and occasional persistence-boundary estimates. Asymmetric models, such as GJR-GARCH or EGARCH, and heavy-tailed innovation distributions could better accommodate volatility asymmetry and extreme return observations. A predetermined fallback forecast, such as lagged realized variance, would also ensure continuous portfolio allocation when GARCH estimation fails. These alternatives should be evaluated jointly in terms of forecasting accuracy and subsequent investment performance.
+
+The inverse-variance rule remains sensitive to small variance estimates, even when the forecast is statistically improved. A variance floor or a generalized allocation rule,
+
+$$
+w_t=\frac{c}{\widehat V_t^{\,p}},
+\qquad p\in[0,1],
+$$
+
+could moderate this sensitivity. The specification includes static exposure ($p=0$), inverse-volatility allocation ($p=0.5$) and the original inverse-variance rule ($p=1$). Further research could investigate intermediate specifications and dynamic exposure constraints under explicit investor risk budgets, with parameters selected independently of the evaluation sample.
+
+The present analysis uses aggregate factor returns and illustrative trading and financing costs rather than executable security-level portfolios. A more realistic implementation would incorporate pre-rebalancing weight drift, bid-ask spreads, market impact, collateral requirements and state-dependent financing costs. Extending the allocation framework to multiple factors would additionally require conditional covariance estimates and portfolio-level risk constraints, allowing volatility management to be evaluated within a broader institutional investment framework.
+
+These developments would extend the methodology beyond factor-level historical evaluation toward a more robust and operationally feasible allocation framework. They remain proposed directions rather than empirically validated improvements.
 
 # Conclusion
 
@@ -509,9 +706,9 @@ The subsequent 2016–2025 experiment yields a less favorable and more heterogen
 
 The practical investigation shows why the allocation rule and its risk forecast matter separately. GARCH improves selected variance forecast losses and substantially reduces the extreme Market exposures generated by the common-calibrated inverse-RV rule. Exposure caps further restrict leverage and reduce realized risk. However, the gains in standalone Sharpe remain statistically inconclusive, and illustrative transaction costs weaken the observed gross advantages. The principal conclusion is that volatility management provides a tractable method for dynamic risk allocation, whose economic effectiveness depends on the conditional risk-return relationship, the quality of risk estimates and the constraints under which an investor operates.
 
-# Supplementary results and computational support
+# Appendix {.unnumbered}
 
-## Historical endpoint sensitivity
+## Historical endpoint sensitivity {.unnumbered}
 
 | Factor | April 2015 alpha | December 2015 alpha |
 |---|---:|---:|
@@ -526,7 +723,7 @@ The practical investigation shows why the allocation rule and its risk forecast 
 
 The December endpoint does not change the principal qualitative result. It includes eight additional outcomes per factor and is used for the historical illustrations. The precise original endpoint remains inferred rather than documented.
 
-## Supplementary exposure-cap sensitivity
+## Supplementary exposure-cap sensitivity {.unnumbered}
 
 A 1.0-times cap is also evaluated in the stored extension results. The following table retains this sensitivity without treating the highest ex-post Sharpe as the selected strategy.
 
@@ -541,7 +738,7 @@ A 1.0-times cap is also evaluated in the stored extension results. The following
 
 The stricter cap changes both realized risk and return. The results are descriptive sensitivities to the exposure constraint, not evidence of an optimal cap.
 
-## Supplementary Market cost sensitivity
+## Supplementary Market cost sensitivity {.unnumbered}
 
 | Strategy | Gross | 1 bp | 5 bp | 10 bp | 25 bp |
 |---|---:|---:|---:|---:|---:|
@@ -554,20 +751,15 @@ The stricter cap changes both realized risk and return. The results are descript
 
 The net Sharpe decreases as the assumed trading charge rises. For M4, even the smallest nonzero cost scenario leaves a Sharpe close to the unmanaged gross value. The full set of original-FIZ calibration variants and cost scenarios is retained in the extension output directory. These supplementary results reinforce the sensitivity of gross performance differences to practical assumptions.
 
-## Implementation and supporting results
+## Implementation and supporting results {.unnumbered}
 
-The empirical study is implemented in Python using the preserved raw French and author-provided files under data/raw. The source configuration specifies factor definitions, frequencies, vintages and file locations. The following mapping identifies the scripts and saved outputs supporting the main reported calculations.
+The empirical study is implemented in Python using preserved raw French and author-provided data. The implementation separates data preprocessing, realized-variance estimation, portfolio construction, statistical evaluation and the practical extensions. Configuration files specify factor definitions, source vintages, sample periods and model parameters.
 
-| Analysis | Principal scripts in src/ | Output directory |
-|---|---|---|
-| Data and realized variance | preprocess.py; realized_variance.py | results/replication_final/ |
-| Historical managed returns and Table I | volatility_managed.py; replication_final.py | results/replication_final/ |
-| Subsequent sample | out_of_sample.py; performance_metrics.py; statistical_inference.py | results/out_of_sample/ |
-| GARCH and allocation extensions | garch_forecasts.py; run_extensions.py; transaction_costs.py | results/extensions/ |
+A dedicated unit-test suite covers data parsing, realized-variance estimation, portfolio construction, sample alignment, statistical inference and the practical extensions. Numerical checks verify the variance estimator, historical normalization, return-unit consistency and performance calculations. Tests also examine whether frozen-scale allocations depend only on preceding-month information, whether GARCH forecasts respect the decision-date information set, and whether exposure constraints and implementation costs are calculated correctly.
 
-: Computational support for the empirical investigation. {#tbl-code}
+The historical implementation is validated against published observation counts, regression coefficients and author-provided managed return series. The subsequent-sample implementation retains monthly exposures, returns, regression estimates and bootstrap summaries. The extension additionally stores variance forecasts, convergence and residual diagnostics, common calibration constants, strategy returns and cost sensitivities.
 
-The historical tables retain sample counts, normalization constants, coefficient estimates and standard errors. Subsequent-sample files retain monthly weights and returns, regression results and bootstrap summaries. The extension files retain variance forecasts, convergence and residual diagnostics, common calibration, strategy returns and cost sensitivities. These files provide the supporting evidence for the reported tables and figures. Model and data processing choices are recorded in the accompanying configuration and methodology notes.
+Together, the unit tests, historical replication and saved numerical outputs provide complementary evidence for the implementation. Model specifications and data-processing decisions are documented in the accompanying configuration files and methodology notes.
 
 # References {.unnumbered}
 
